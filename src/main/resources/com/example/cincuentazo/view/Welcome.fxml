@@ -5,13 +5,13 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="CENTER" prefHeight="500" prefWidth="650" spacing="20.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.sudoku.controller.WelcomeController">
+<VBox alignment="CENTER" prefHeight="500" prefWidth="650" spacing="20.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.cincuentazo.controller.WelcomeController">
    <padding>
       <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
    </padding>
    <children>
-      <Label styleClass="title" text="¡Bienvenido a Sudoku!" />
-      <Label prefWidth="360.0" styleClass="subtitle" text="Completa el tablero 6×6 con los números del 1 al 6. Cada número debe aparecer una sola vez en cada fila, en cada columna y en cada bloque de 2×3. Haz clic en una celda y escribe el número. Usa BORRAR o SUPR para vaciarla. Tienes 3 ayudas." textAlignment="CENTER" wrapText="true" />
+      <Label styleClass="title" text="¡Bienvenido a Cincuentazo!" />
+      <Label prefWidth="360.0" styleClass="subtitle" text="Para ganar deberas ser el ultimo jugador en pie. No dejes que la pila de cartas llegue a 50." textAlignment="CENTER" wrapText="true" />
       <Button fx:id="gameButton" mnemonicParsing="false" onAction="#onStart" styleClass="button" text="Comenzar" />
    </children>
 </VBox>
