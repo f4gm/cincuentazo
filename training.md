@@ -1,0 +1,93 @@
+# training.md — Bitácora de aprendizaje de Cincuentazo
+
+> Cada concepto enseñado en el proyecto queda registrado aquí: fecha, concepto, explicación resumida
+> y dónde se aplica en el código.
+
+---
+
+## 2026-12-02 — Baraja: `Suit`, `Rank`, `Card` y `Deck`
+
+Archivos: `src/main/java/com/example/cincuentazo/model/`
+
+### 1. Enum con campos y comportamiento (`Suit`, `Rank`)
+
+Un `enum` en Java es una clase con un número fijo de instancias. `Suit` es el caso simple: solo nombra los cuatro palos.
+
+`Rank` es más interesante porque cada constante lleva datos. Por ejemplo `ACE(1, 10)` crea el as con dos valores posibles, y `TWO(2)` crea el dos con uno solo. El constructor del enum recibe esos valores (`int...` acepta uno o más), los guarda en `possibleValues` y el método `possibleValues()` los expone.
+
+**Por qué así:** la tabla de valores de las reglas (9 vale 0, J/Q/K valen -10, A vale 1 o 10) queda escrita una sola vez, al lado de la carta a la que pertenece. Si mañana cambia una regla, solo se toca `Rank`.
+
+### 2. Responsabilidad única (SRP) y dónde vive la regla del As
+
+Hay tres niveles de responsabilidad:
+
+- `Rank` sabe **qué valores puede tener** una carta.
+- `Card` sabe **qué carta es** (rango + palo).
+- `GameState` (aún por escribir) sabe **cuál de esos valores conviene** según la suma de la mesa.
+
+Así la carta no decide nada de la partida. Si el A dependiera de la carta, tendría que conocer la mesa y dejaría de ser un dato simple.
+
+### 3. Registro inmutable con `record` (`Card`)
+
+`public record Card(Rank rank, Suit suit)` declara en una línea:
+
+- Campos `final` (no cambian una vez creada la carta).
+- Constructor con los parámetros.
+- Métodos de acceso `rank()` y `suit()`.
+- `equals`, `hashCode` y `toString` automáticos (dos cartas iguales son iguales como valor, no por referencia).
+
+El bloque `public Card { ... }` es el **constructor compacto**: aquí se validan los datos antes de guardarlos. `Objects.requireNonNull` lanza `NullPointerException` si llega un `null`, para que el error aparezca al crear la carta y no más tarde.
+
+**Trade-off:** un `record` no puede tener campos extra que cambien con el tiempo. Para una carta eso es una ventaja, porque una carta no debería cambiar.
+
+### 4. Inyección de dependencias del generador aleatorio (`Deck`)
+
+`Deck` recibe el `Random` por el constructor, en vez de crear uno adentro (`new Random()`).
+
+**Por qué:** en las pruebas unitarias podemos pasar `new Random(42)` y el barajado siempre da el mismo orden. Así una prueba que espera "la primera carta es X" no falla al azar. Este es el principio de **Dependency Inversion** en versión sencilla: la clase depende de una abstracción que alguien le entrega, no de la fuente concreta.
+
+### 5. Mazo como lista con el tope al inicio (`Deck`)
+
+El mazo es un `ArrayList<Card>`. Convención usada:
+
+- **Tope del mazo = índice 0.** `draw()` saca `cards.remove(0)`.
+- **Fondo del mazo = final de la lista.** `addToBottom()` agrega al final, que es lo que pide `agents.md` para las cartas de un jugador eliminado.
+
+Para 52 cartas `remove(0)` es suficientemente rápido. Si en algún momento el mazo fuera muy grande, se usaría `ArrayDeque`.
+
+### 6. Separación de operaciones de reciclaje (`Deck`)
+
+Hay dos formas de devolver cartas al mazo, a propósito distintas:
+
+- `addToBottom(List<Card>)`: las cartas de un jugador eliminado van **al final**, sin barajar (regla de `agents.md`).
+- `refillAndShuffle(List<Card>)`: cuando el mazo se acaba, la pila de la mesa se **agrega y se baraja todo**.
+
+`Deck` no sabe qué es la mesa. Quien decide qué cartas se reciclan es `GameState`, y así `Deck` solo hace operaciones sobre su lista.
+
+### 7. Estado inválido con excepción no marcada (`Deck.draw`)
+
+`draw()` lanza `IllegalStateException` si el mazo está vacío. Es una excepción **no marcada** (hereda de `RuntimeException`): no hace falta declararla con `throws` ni capturarla.
+
+Es una decisión provisional. En la Fase 2 la reemplazaremos por una excepción propia (`EmptyDeckException`) para cumplir el requisito del enunciado, y `GameState` deberá revisar `isEmpty()` antes de robar.
+
+### 8. Javadoc en métodos públicos
+
+Cada clase y método público tiene Javadoc, como pide el enunciado. Los `@param`, `@return` y `@throws` documentan el contrato para quien use la clase (tu compañero en `GameState`), sin tener que leer la implementación.
+
+---
+
+## 2026-12-02 — Pruebas unitarias con JUnit 5 (`CardTest`, `DeckTest`)
+
+Archivos: `src/test/java/com/example/cincuentazo/model/`
+
+- **Prueba unitaria:** verifica una sola clase, sin JavaFX ni archivos. Cada método `@Test` arma un escenario, ejecuta una acción y comprueba un resultado con `assertEquals`, `assertThrows`, etc.
+- **Arrange / Act / Assert:** cada prueba sigue esa estructura (preparar, actuar, verificar). Si una falla, el nombre del método dice qué regla se rompió (`faceCardsSubtractTen`, `drawOnEmptyDeckThrows`).
+- **Semilla fija en `Random`:** `new Deck(new Random(42))` produce siempre el mismo orden. Por eso `sameSeedGivesSameOrder` es posible. Sin la inyección de `Random` de la clase `Deck`, estas pruebas serían intermitentes.
+- **Probar el contrato, no la implementación:** `newDeckHas52DifferentCards` verifica que el mazo tiene 52 cartas distintas usando solo la API pública (`draw`, `isEmpty`), sin mirar la lista interna.
+- **`maven-surefire-plugin` 3.x:** el motor de pruebas que trae Maven por defecto (2.12.4) no ejecuta JUnit 5 y reporta 0 pruebas sin error. Por eso se fijó la versión 3.2.5 en el `pom.xml`. Es un buen ejemplo de por qué una prueba que "no corre" no es señal de que todo esté bien: revisa siempre el conteo de `Tests run`.
+
+## Próximos conceptos (pendientes)
+
+- Fase 1: `Player` y `Table`.
+- Fase 1: `GameState` y reglas (jugada válida, robar, eliminación, fin de juego).
+- Fase 2: excepciones marcadas vs no marcadas, y excepciones propias.
