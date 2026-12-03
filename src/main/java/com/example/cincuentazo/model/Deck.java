@@ -57,10 +57,13 @@ public class Deck {
      * deck runs out and the table pile is recycled.
      *
      * @param pile the cards to add before shuffling
+     * @param shuffle indicate whether or not the deck is shuffled
      */
-    public void refillAndShuffle(List<Card> pile) {
+    public void refillAndShuffle(List<Card> pile, boolean shuffle) {
         cards.addAll(pile);
-        shuffle();
+        if (shuffle) {
+            this.shuffle();
+        }
     }
 
     /**

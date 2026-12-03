@@ -86,6 +86,17 @@ Archivos: `src/test/java/com/example/cincuentazo/model/`
 - **Probar el contrato, no la implementación:** `newDeckHas52DifferentCards` verifica que el mazo tiene 52 cartas distintas usando solo la API pública (`draw`, `isEmpty`), sin mirar la lista interna.
 - **`maven-surefire-plugin` 3.x:** el motor de pruebas que trae Maven por defecto (2.12.4) no ejecuta JUnit 5 y reporta 0 pruebas sin error. Por eso se fijó la versión 3.2.5 en el `pom.xml`. Es un buen ejemplo de por qué una prueba que "no corre" no es señal de que todo esté bien: revisa siempre el conteo de `Tests run`.
 
+## 2026-12-02 — Javadoc en `DeckImageService`
+
+Archivo: `src/main/java/com/example/cincuentazo/service/deck/DeckImageService.java`
+
+- **Javadoc:** documentación dentro del código que la herramienta `javadoc` convierte en HTML. Bloque `/** ... */`.
+- **Niveles documentados:** clase, campo, constructor y método. Aquí se documenta clase + `CARD_IMAGE_PATH` + constructor + `getRankName`, `getSuitName`, `getCardImageName`, `getCardImagePath`.
+- **Etiquetas usadas:** `@param`, `@return`, `@throws`, `@see`, y en línea `{@code ...}`, `{@link ...}`.
+- **Qué documentar:** el **contrato** (qué recibe, qué devuelve, qué lanza, precondiciones), no repetir qué hace el código línea a línea. Un `@param x ... must not be null` + `@throws NullPointerException` deja claro el contrato.
+- **Verificación de la implementación:** mapea `Suit`+`Rank` → `<suit>_<rank>` (sin extensión `.png`); los 52 nombres coinciden con los archivos de `src/main/resources/com/example/cincuentazo/playing-cards`; `Card` (record) ya valida que `rank`/`suit` no sean `null`, pero `getCardImage*` lanza `NullPointerException` si `card` es `null`; `case null, default` en el `switch` requiere **Java 21**, que coincide con `maven.compiler.source/target=21` en `pom.xml`. Solo construye nombres/rutas; no carga imágenes.
+- **Estilo:** la Javadoc existente del proyecto (`Card`, `Rank`, `Suit`) está en inglés; se mantiene el mismo idioma.
+
 ## Próximos conceptos (pendientes)
 
 - Fase 1: `Player` y `Table`.

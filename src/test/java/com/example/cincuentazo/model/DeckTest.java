@@ -90,7 +90,7 @@ class DeckTest {
         Deck deck = new Deck(new Random(1));
         List<Card> pile = drawAll(deck);
 
-        deck.refillAndShuffle(pile);
+        deck.refillAndShuffle(pile, true);
 
         assertEquals(52, deck.size());
         assertEquals(new HashSet<>(pile), new HashSet<>(drawAll(deck)));
