@@ -1,7 +1,6 @@
 package com.example.cincuentazo.controller;
 
 import com.example.cincuentazo.model.Card;
-import com.example.cincuentazo.model.Deck;
 import com.example.cincuentazo.model.GameState;
 import com.example.cincuentazo.service.DeckImageService;
 import com.example.cincuentazo.service.navigation.GameSetupAware;
@@ -18,12 +17,13 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import javafx.application.Platform;
 
 public class GameController implements Navigable, GameSetupAware {
+
+    private static final String ACTIVE_TURN_CLASS = "active-turn";
 
     @FXML private VBox vboxBot1;
     @FXML private VBox vboxBot2;
@@ -61,22 +61,11 @@ public class GameController implements Navigable, GameSetupAware {
 
     private ImageView[] playerCardsViews;
 
-    private Deck deck;
-
-    private final List<Card> playerHand = new ArrayList<>(4);
-
-    private final List<Card> tablePile = new ArrayList<>();
-
-    private int currentSum = 0;
-
     private int pendingAceIndex = -1;
-
-    private boolean canPlayCard = true;
-
-    private boolean mustDrawCard = false;
 
     private final DeckImageService deckImageService = new DeckImageService();
     private Navigator navigator;
+    private GameState gameState;
 
     @Override
     public void setNavigator(Navigator navigator) {
@@ -98,45 +87,46 @@ public class GameController implements Navigable, GameSetupAware {
         assignReversoContainer(hboxCardsBot2, reverso);
         assignReversoContainer(hboxCardsBot3, reverso);
 
-        initialDistribution();
+        // The navigator configures the real bot count after loading the FXML.
+        // This default keeps the scene usable when it is loaded on its own.
+        startNewGame(GameState.MAX_BOTS);
     }
 
-    private final List<List<Card>> botHands = List.of(
-            new ArrayList<>(4),
-            new ArrayList<>(4),
-            new ArrayList<>(4)
-    );
+    /**
+     * Creates a new match with the chosen number of machine players and renders
+     * its initial state.
+     *
+     * @param botsNum number of machine players (1 to 3)
+     */
+    private void startNewGame(int botsNum) {
+        resetPlayerContainers();
+        pendingAceIndex = -1;
+        if (asDecision != null) asDecision.setVisible(false);
+        if (endGame != null) endGame.setVisible(false);
 
-    private final boolean[] activeBot = {true, true, true};
+        gameState = new GameState(botsNum);
 
-    private boolean activePlayer = true;
+        updatePlayerHand(gameState.getPlayerHand());
+        updateCartaMesa(gameState.getTableTopCard());
+        updateSum(gameState.getCurrentSum());
+        turnStateLabel.setText("Tu turno: selecciona una carta para jugar.");
+        setActiveTurn(GameState.HUMAN);
+    }
 
-    private void initialDistribution() {
-        deck = new Deck(new Random());
-        playerHand.clear();
-        tablePile.clear();
+    /**
+     * Restores every player container to its initial visual state. Used when a
+     * new match starts on the same scene.
+     */
+    private void resetPlayerContainers() {
+        for (int i = 0; i <= GameState.MAX_BOTS; i++) {
+            VBox container = playerContainer(i);
 
-        for (int i = 0; i < 4; i++) {
-            playerHand.add(deck.draw());
-        }
-
-        for (int b = 0; b < 3; b++) {
-            botHands.get(b).clear();
-            activeBot[b] = true;
-            for (int i = 0; i < 4; i++) {
-                botHands.get(b).add(deck.draw());
+            if (container != null) {
+                container.getStyleClass().remove(ACTIVE_TURN_CLASS);
+                container.setOpacity(1);
+                container.setDisable(false);
             }
         }
-        activePlayer = true;
-        updatePlayerHand(playerHand);
-
-        Card initialCard = deck.draw();
-        tablePile.add(initialCard);
-        currentSum = initialCard.possibleValues().get(0);
-
-        updateCartaMesa(initialCard);
-        updateSum(currentSum);
-        updateStatusTurn("Tu turno: selecciona una carta para jugar.", true);
     }
 
 
@@ -154,6 +144,10 @@ public class GameController implements Navigable, GameSetupAware {
         showBotContainer(vboxBot1, botsNum >= 1);
         showBotContainer(vboxBot2, botsNum >= 2);
         showBotContainer(vboxBot3, botsNum >= 3);
+
+        if (gameState == null || gameState.getBotCount() != botsNum) {
+            startNewGame(botsNum);
+        }
     }
 
     public void showBotContainer(VBox container, boolean active) {
@@ -185,26 +179,58 @@ public class GameController implements Navigable, GameSetupAware {
     }
 
     public void markEliminatedPlayer(int playerIndex) {
-        VBox objetive = switch (playerIndex) {
+        VBox objetive = playerContainer(playerIndex);
+
+        if (objetive != null) {
+            objetive.getStyleClass().remove(ACTIVE_TURN_CLASS);
+            objetive.setOpacity(0.4);
+            objetive.setDisable(true);
+        }
+    }
+
+    /**
+     * Highlights the container of the player whose turn it is. Index 0 is the
+     * human player and indexes 1 to 3 are the machine players.
+     *
+     * @param playerIndex index of the player that starts its turn
+     */
+    private void setActiveTurn(int playerIndex) {
+        clearActiveTurn();
+
+        VBox target = playerContainer(playerIndex);
+
+        if (target != null && !target.getStyleClass().contains(ACTIVE_TURN_CLASS)) {
+            target.getStyleClass().add(ACTIVE_TURN_CLASS);
+        }
+    }
+
+    /**
+     * Removes the turn highlight from every player container.
+     */
+    private void clearActiveTurn() {
+        for (int i = 0; i <= 3; i++) {
+            VBox container = playerContainer(i);
+
+            if (container != null) {
+                container.getStyleClass().remove(ACTIVE_TURN_CLASS);
+            }
+        }
+    }
+
+    /**
+     * Returns the container that holds a player's hand.
+     *
+     * @param playerIndex 0 for the human player, 1 to 3 for the machine players
+     * @return the matching container, or {@code null} for an unknown index
+     */
+    private VBox playerContainer(int playerIndex) {
+        return switch (playerIndex) {
             case 0 -> vboxPlayer;
             case 1 -> vboxBot1;
             case 2 -> vboxBot2;
             case 3 -> vboxBot3;
             default -> null;
         };
-
-        if (objetive != null) {
-            objetive.setOpacity(0.4);
-            objetive.setDisable(true);
-        }
-    }
-
-    public void updateStatusTurn(String message, boolean playerTurn) {
-        if (turnStateLabel != null) {
-            turnStateLabel.setText(message);
-        }
-        this.canPlayCard = playerTurn;
-        this. mustDrawCard = false;
     }
 
     public void showModalAs(boolean visible) {
@@ -214,7 +240,10 @@ public class GameController implements Navigable, GameSetupAware {
     }
 
     public void showGameOver(String winnerGame) {
-        String winnerMessage = activePlayer
+        clearActiveTurn();
+
+        boolean humanWon = gameState != null && gameState.isHumanActive();
+        String winnerMessage = humanWon
                 ? "¡Felicidades, " + winnerGame + "! Ganaste la partida."
                 : "Ganador: " + winnerGame;
 
@@ -267,7 +296,7 @@ public class GameController implements Navigable, GameSetupAware {
 
     @FXML
     public void onSelectCard(MouseEvent event) {
-        if (!canPlayCard || mustDrawCard) {
+        if (gameState == null || !gameState.canHumanPlay()) {
             return;
         }
 
@@ -281,88 +310,67 @@ public class GameController implements Navigable, GameSetupAware {
             }
         }
 
-        if (selectIndex == -1 || playerHand.get(selectIndex) == null){
+        List<Card> hand = gameState.getPlayerHand();
+        if (selectIndex == -1 || selectIndex >= hand.size() || hand.get(selectIndex) == null) {
             return;
         }
 
-        Card chooseCard = playerHand.get(selectIndex);
-        List<Integer> posibleValue = chooseCard.possibleValues();
+        Card chooseCard = hand.get(selectIndex);
+        List<Integer> possibleValues = chooseCard.possibleValues();
 
-        boolean isPlayable = posibleValue.stream().anyMatch(v -> currentSum + v <= 50);
+        boolean isPlayable = possibleValues.stream().anyMatch(gameState::canAddToSum);
         if (!isPlayable) {
             turnStateLabel.setText("Esa carta excede 50. Elige otra carta de tu mano.");
             return;
         }
 
-        if (posibleValue.size() > 1) {
+        if (possibleValues.size() > 1) {
             pendingAceIndex = selectIndex;
             if (buttonAsTen != null) {
-                buttonAsTen.setDisable((currentSum + 10 > 50));
+                buttonAsTen.setDisable(!gameState.canAddToSum(10));
             }
             showModalAs(true);
             return;
         }
 
-        executePlayerMove(selectIndex, posibleValue.get(0));
-
+        executePlayerMove(selectIndex, possibleValues.get(0));
     }
 
+    /**
+     * Applies a card played by the human player and updates the view.
+     *
+     * @param selectIndex position of the card in the hand
+     * @param sumValue    value added to the table sum
+     */
     private void executePlayerMove(int selectIndex, int sumValue) {
-        Card playedCard = playerHand.get(selectIndex);
-        currentSum += sumValue;
-        tablePile.add(playedCard);
+        Card playedCard;
 
-        updateSum(currentSum);
+        try {
+            playedCard = gameState.playHumanCard(selectIndex, sumValue);
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            turnStateLabel.setText("No se pudo jugar esa carta: " + e.getMessage());
+            return;
+        }
+
+        updateSum(gameState.getCurrentSum());
         updateCartaMesa(playedCard);
-
-        playerHand.set(selectIndex, null);
-        updatePlayerHand(playerHand);
-
-        canPlayCard = false;
-        mustDrawCard = true;
+        updatePlayerHand(gameState.getPlayerHand());
         turnStateLabel.setText("¡Bien! Ahora haz clic en el mazo para robar una carta.");
-
-
     }
 
     @FXML
     private void onPickCard(MouseEvent event) {
-        if (!mustDrawCard) {
+        if (gameState == null) {
+            return;
+        }
+        if (!gameState.mustHumanDraw()) {
             turnStateLabel.setText("Primero debes jugar una carta válida de tu mano.");
             return;
         }
 
-        if (deck.isEmpty() && tablePile.size() > 1) {
-            Card cartaSuperior = tablePile.remove(tablePile.size() - 1);
-            deck.refillAndShuffle(new ArrayList<>(tablePile), true);
-            tablePile.clear();
-            tablePile.add(cartaSuperior);
-        }
-
-        if (!deck.isEmpty()) {
-            Card newCard = deck.draw();
-            for (int i = 0; i < playerHand.size(); i++) {
-                if (playerHand.get(i) == null) {
-                    playerHand.set(i, newCard);
-                    break;
-                }
-            }
-            updatePlayerHand(playerHand);
-        }
-
-        mustDrawCard = false;
-
-        mustDrawCard = false;
+        gameState.drawForHuman();
+        updatePlayerHand(gameState.getPlayerHand());
         initializeBotsTurn();
-    }
-
-    private  boolean validPlayerMove(List<Card> hand) {
-        for (Card c : hand) {
-            if (c != null && c.possibleValues().stream().anyMatch(v -> currentSum + v <= 50)){
-            return true;
-            }
-        }
-        return false;
     }
 
     @FXML
@@ -395,152 +403,135 @@ public class GameController implements Navigable, GameSetupAware {
         navigator.showWelcome();
     }
 
+    /**
+     * Runs the machine players' turns on a background thread. Every change to
+     * the view is scheduled on the JavaFX application thread.
+     */
     private void initializeBotsTurn() {
-        Thread hiloBots = new Thread(() -> {
+        Thread botThread = new Thread(() -> {
             Random random = new Random();
-            VBox[] botContainer = {vboxBot1, vboxBot2, vboxBot3};
 
-            for (int b = 0; b < 3; b++) {
-                if (botContainer[b] == null || !botContainer[b].isVisible() || !activeBot[b]) {
+            for (int b = 0; b < gameState.getBotCount(); b++) {
+                if (!gameState.isBotActive(b)) {
                     continue;
                 }
 
                 final int botIndex = b;
                 final String botName = "Bot " + (b + 1);
 
-                Platform.runLater(() ->
-                        turnStateLabel.setText("Turno de " + botName + " pensando...")
-                );
+                Platform.runLater(() -> {
+                    setActiveTurn(botIndex + 1);
+                    turnStateLabel.setText("Turno de " + botName + " pensando...");
+                });
 
-                try {
-                    Thread.sleep(1500 + random.nextInt(1001));
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
+                if (!sleep(1500 + random.nextInt(1001))) {
                     return;
                 }
 
-                List<Card> botHand = botHands.get(botIndex);
-                Card playedCard = chooseBotCard(botHand);
+                GameState.BotPlay play = gameState.playBotCard(botIndex);
 
-                if (playedCard == null) {
-                    activeBot[botIndex] = false;
-                    deck.addToBottom(new ArrayList<>(botHand));
-                    botHand.clear();
+                if (play == null) {
+                    gameState.eliminatePlayer(botIndex + 1);
 
                     Platform.runLater(() -> {
                         markEliminatedPlayer(botIndex + 1);
                         turnStateLabel.setText(botName + " no tiene jugadas válidas y fue eliminado.");
                     });
 
-                    if (verifyGameOver()) return;
+                    if (gameState.isGameOver()) {
+                        Platform.runLater(this::showGameOverForCurrentState);
+                        return;
+                    }
                     continue;
                 }
 
-                int totalSum = calculateBotCard(playedCard);
-                currentSum += totalSum;
-                botHand.remove(playedCard);
-                tablePile.add(playedCard);
+                final Card playedCard = play.card();
+                final int sumAfterPlay = gameState.getCurrentSum();
 
                 Platform.runLater(() -> {
                     updateCartaMesa(playedCard);
-                    updateSum(currentSum);
+                    updateSum(sumAfterPlay);
                     turnStateLabel.setText(botName + " jugó una carta. Robando del mazo...");
                 });
 
-                try {
-                    Thread.sleep(1000 + random.nextInt(501));
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
+                if (!sleep(1000 + random.nextInt(501))) {
                     return;
                 }
 
-                resetDeck();
-                if (!deck.isEmpty()) {
-                    botHand.add(deck.draw());
-                }
+                gameState.drawForBot(botIndex);
             }
 
             Platform.runLater(this::preparePlayerTurn);
         });
 
-        hiloBots.setDaemon(true);
-        hiloBots.start();
+        botThread.setDaemon(true);
+        botThread.start();
     }
 
-    private Card chooseBotCard(List<Card> hand) {
-        for (Card c : hand) {
-            if (c.possibleValues().stream().anyMatch(v -> currentSum + v <= 50)) {
-                return c;
-            }
-        }
-        return null;
-    }
-
-    private int calculateBotCard(Card carta) {
-        List<Integer> values = carta.possibleValues();
-        if (values.size() > 1) {
-            return (currentSum + 10 <= 50) ? 10 : 1;
-        }
-        return values.get(0);
-    }
-
-    private void resetDeck() {
-        if (deck.isEmpty() && tablePile.size() > 1) {
-            Card topCard = tablePile.remove(tablePile.size() - 1);
-            deck.refillAndShuffle(new ArrayList<>(tablePile), true);
-            tablePile.clear();
-            tablePile.add(topCard);
+    /**
+     * Pauses the background bot thread.
+     *
+     * @param millis time to wait in milliseconds
+     * @return {@code false} when the thread was interrupted
+     */
+    private boolean sleep(int millis) {
+        try {
+            Thread.sleep(millis);
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
         }
     }
 
+    /**
+     * Gives the turn back to the human player or eliminates it when no card in
+     * its hand can be played.
+     */
     private void preparePlayerTurn() {
-        if (verifyGameOver()) return;
+        if (gameState == null) {
+            return;
+        }
+        if (gameState.isGameOver()) {
+            showGameOverForCurrentState();
+            return;
+        }
 
-        if (!validPlayerMove(playerHand)) {
-            activePlayer = false;
-            List<Card> remainCards = new ArrayList<>();
-            for (Card c : playerHand) {
-                if (c != null) remainCards.add(c);
-            }
-            deck.addToBottom(remainCards);
-            playerHand.clear();
-            updatePlayerHand(playerHand);
-            markEliminatedPlayer(0);
+        if (!gameState.humanHasValidMove()) {
+            gameState.eliminatePlayer(GameState.HUMAN);
+            updatePlayerHand(gameState.getPlayerHand());
+            markEliminatedPlayer(GameState.HUMAN);
             turnStateLabel.setText("No tienes jugadas válidas. Has sido eliminado.");
 
-            if (!verifyGameOver()) {
+            if (gameState.isGameOver()) {
+                showGameOverForCurrentState();
+            } else {
                 initializeBotsTurn();
             }
         } else {
-            canPlayCard = true;
+            gameState.beginHumanTurn();
+            setActiveTurn(GameState.HUMAN);
             turnStateLabel.setText("Tu turno: selecciona una carta.");
         }
     }
 
-    private boolean verifyGameOver() {
-        int vivos = activePlayer ? 1 : 0;
-        String lastStand = "juador";
+    /**
+     * Shows the game-over panel with the name of the only player left.
+     */
+    private void showGameOverForCurrentState() {
+        int winner = gameState.getWinnerIndex();
 
-        VBox[] contenedoresBots = {vboxBot1, vboxBot2, vboxBot3};
-        for (int b = 0; b < 3; b++) {
-            if (contenedoresBots[b] != null && contenedoresBots[b].isVisible() && activeBot[b]) {
-                vivos++;
-                lastStand = "Bot " + (b + 1);
-            }
-        }
+        String winnerName = switch (winner) {
+            case GameState.HUMAN -> "Jugador";
+            case 1 -> "Bot 1";
+            case 2 -> "Bot 2";
+            case 3 -> "Bot 3";
+            default -> "Nadie";
+        };
 
-        if (vivos <= 1) {
-            final String winnerGame = lastStand;
-            Platform.runLater(() -> showGameOver(winnerGame));
-            return true;
-        }
-        return false;
+        showGameOver(winnerName);
     }
-
 
     @FXML
     private void onNewGame(ActionEvent event) {}
-
-
-    public void renderBoard(GameState state) {}
 }

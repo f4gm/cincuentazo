@@ -139,8 +139,30 @@ Archivos: `Navigator`, `WelcomeController`, `GameController`
 - **Por qué modal y no cambio de escena:** Reglas se abre sobre la vista actual y su botón "Volver" cierra la ventana (`RuleController`), devolviendo al usuario al mismo punto. Si se reemplazara la escena principal, cerrar terminaría la app y se perdería la partida.
 - **Ownership:** `initOwner(stage)` hace que el modal dependa de la ventana principal, y `APPLICATION_MODAL` bloquea la interacción con la ventana de atrás mientras está abierto.
 
+## 2026-12-03 — Resaltar al jugador con el turno (`styleClass` dinámico)
+
+Archivos: `GameController`, `style.css`
+
+- **Problema:** el controlador nunca agregaba una clase CSS al contenedor del jugador activo, así que no había forma de iluminar su cuadro.
+- **Una sola fuente de verdad:** `playerContainer(int)` traduce el índice del jugador (0 = humano, 1–3 = bots) al `VBox` correspondiente. `setActiveTurn` y `clearActiveTurn` se apoyan en ese método, en vez de repetir un `switch` en cada parte del flujo.
+- **Clase CSS dinámica:** `setActiveTurn` primero limpia todos los contenedores y luego agrega `active-turn` al correcto con `getStyleClass().add(...)`. Así nunca quedan dos jugadores iluminados al mismo tiempo.
+- **Hilo de UI:** los turnos de los bots corren en un hilo daemon; por eso la clase se modifica dentro de `Platform.runLater`, igual que el texto de estado. Modificar nodos de JavaFX fuera del hilo de la aplicación es un error.
+- **Estados que limpian el resaltado:** `markEliminatedPlayer` quita la clase del jugador eliminado y `showGameOver` limpia todos los contenedores. El humano se resalta al inicio (`startNewGame`) y al recuperar su turno (`preparePlayerTurn`); cada bot se resalta al comenzar su turno.
+
+## 2026-12-03 — Separar la lógica del juego en `GameState`
+
+Archivos: `GameState`, `GameController`, `GameStateTest`
+
+- **Problema:** `GameController` guardaba el mazo, las manos, la pila de la mesa, la suma, los jugadores activos y además las reglas (jugada válida, robo, eliminación, fin de juego). La vista y el modelo estaban acoplados: para probar una regla había que cargar JavaFX.
+- **Solución (MVC):** `GameState` (modelo) concentra el estado y las reglas; `GameController` (controlador) traduce clics y turnos a llamadas del modelo y luego renderiza el resultado. `Game.fxml`/`style.css` siguen siendo la vista.
+- **API del modelo:** `getPlayerHand()`, `getTableTopCard()`, `getCurrentSum()`, `canHumanPlay()`, `playHumanCard(...)`, `drawForHuman()`, `playBotCard(...)`, `drawForBot(...)`, `eliminatePlayer(...)`, `isGameOver()` y `getWinnerIndex()`.
+- **Estado frente a vista:** `playBotCard` devuelve un `record BotPlay(Card card, int value)`. El controlador usa ese resultado para actualizar la imagen y la suma, pero el modelo no conoce `ImageView` ni `Label`.
+- **Fase del turno:** `humanTurn` distingue “no debo robar” de “es mi turno”. Sin ese dato, al terminar de robar el humano podría jugar otra carta mientras los bots piensan. `drawForHuman()` pasa el turno a los bots y `beginHumanTurn()` lo devuelve al humano cuando termina la ronda.
+- **Inyección de `Random`:** `GameState(int botCount, Random random)` permite repetir el reparto en pruebas; el controlador usa el constructor sin `Random`.
+- **Pruebas sin JavaFX:** `GameStateTest` verifica reparto, suma inicial, jugada + robo, eliminación, fin de juego y jugadas de los bots sin instanciar el toolkit gráfico.
+- **Threading:** el controlador sigue ejecutando los turnos de los bots en un hilo daemon y agenda los cambios de UI con `Platform.runLater`; el modelo se muta en secuencia (primero el hilo de bots, luego el hilo de JavaFX).
+
 ## Próximos conceptos (pendientes)
 
-- Fase 1: `Player` y `Table`.
-- Fase 1: `GameState` y reglas (jugada válida, robar, eliminación, fin de juego).
+- Fase 1: `Player` y `Table` (si se quiere separar aún más el modelo).
 - Fase 2: excepciones marcadas vs no marcadas, y excepciones propias.
