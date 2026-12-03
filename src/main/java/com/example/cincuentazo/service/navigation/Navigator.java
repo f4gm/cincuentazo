@@ -3,13 +3,14 @@ package com.example.cincuentazo.service.navigation;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 /**
- * Switches the main window between the three game scenes. After
- * loading an FXML file, it injects data into {@link Navigable}
- * controllers and provides additional data to {@link SummaryAware}
- * controllers.
+ * Displays the application scenes and modal windows. After loading an
+ * FXML file, it injects the navigator into {@link Navigable} controllers
+ * and provides additional data to {@link SummaryAware} and
+ * {@link GameSetupAware} controllers.
  */
 public class Navigator {
     private final Stage stage;
@@ -26,10 +27,24 @@ public class Navigator {
     }
 
     /**
-     * Displays the game scene with an all-new level 1.
+     * Displays the game scene with three machine players.
      */
     public void showGame() {
-        show("/com/example/cincuentazo/view/Game.fxml");
+        showGame(3);
+    }
+
+    /**
+     * Displays the game scene and configures the chosen number of machine
+     * players.
+     *
+     * @param botsNum number of machine players (1 to 3)
+     */
+    public void showGame(int botsNum) {
+        Object controller = show("/com/example/cincuentazo/view/Game.fxml");
+
+        if (controller instanceof GameSetupAware setupAware) {
+            setupAware.setBotCount(botsNum);
+        }
     }
 
     /**
@@ -43,6 +58,50 @@ public class Navigator {
         if (controller instanceof SummaryAware summaryAware) {
             summaryAware.setSummary(message);
         }
+    }
+
+    /**
+     * Displays the rules window as a modal dialog owned by the main stage.
+     */
+    public void showRules() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/com/example/cincuentazo/view/Rules.fxml")
+            );
+
+            Parent root = loader.load();
+
+            Object controller = loader.getController();
+
+            if (controller instanceof Navigable navigable) {
+                navigable.setNavigator(this);
+            }
+
+            Stage rulesStage = new Stage();
+            rulesStage.setTitle("Reglas del Juego");
+            rulesStage.initOwner(stage);
+            rulesStage.initModality(Modality.APPLICATION_MODAL);
+            rulesStage.setResizable(false);
+            rulesStage.setScene(createScene(root));
+            rulesStage.showAndWait();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Builds a scene with the global stylesheet attached.
+     *
+     * @param root root node of the scene
+     * @return the configured scene
+     */
+    private Scene createScene(Parent root) {
+        Scene scene = new Scene(root);
+        scene.getStylesheets().add(
+                getClass().getResource("/com/example/cincuentazo/css/style.css").toExternalForm()
+        );
+        return scene;
     }
 
     /**
@@ -65,12 +124,7 @@ public class Navigator {
                 navigable.setNavigator(this);
             }
 
-            Scene scene = new Scene(root);
-            scene.getStylesheets().add(
-                    getClass().getResource("/com/example/cincuentazo/css/style.css").toExternalForm()
-            );
-
-            stage.setScene(scene);
+            stage.setScene(createScene(root));
             stage.show();
 
             return controller;

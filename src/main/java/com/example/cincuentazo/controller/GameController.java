@@ -4,14 +4,12 @@ import com.example.cincuentazo.model.Card;
 import com.example.cincuentazo.model.Deck;
 import com.example.cincuentazo.model.GameState;
 import com.example.cincuentazo.service.DeckImageService;
+import com.example.cincuentazo.service.navigation.GameSetupAware;
 import com.example.cincuentazo.service.navigation.Navigable;
 import com.example.cincuentazo.service.navigation.Navigator;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -19,16 +17,13 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import javafx.application.Platform;
 
-public class GameController implements Navigable {
+public class GameController implements Navigable, GameSetupAware {
 
     @FXML private VBox vboxBot1;
     @FXML private VBox vboxBot2;
@@ -154,7 +149,8 @@ public class GameController implements Navigable {
         }
     }
 
-    public void configurarPartida(int botsNum) {
+    @Override
+    public void setBotCount(int botsNum) {
         showBotContainer(vboxBot1, botsNum >= 1);
         showBotContainer(vboxBot2, botsNum >= 2);
         showBotContainer(vboxBot3, botsNum >= 3);
@@ -391,38 +387,12 @@ public class GameController implements Navigable {
 
     @FXML
     private void onRules(ActionEvent event) {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/com/example/cincuentazo/view/Rules.fxml")
-            );
-            Parent root = loader.load();
-
-            Stage stageReglas = new Stage();
-            stageReglas.setTitle("Reglas del Juego");
-            stageReglas.setScene(new Scene(root));
-            stageReglas.initModality(Modality.APPLICATION_MODAL);
-            stageReglas.setResizable(false);
-            stageReglas.showAndWait();
-        } catch (IOException e) {
-            System.err.println("Error al abrir la ventana de reglas: " + e.getMessage());
-        }
+        navigator.showRules();
     }
 
     @FXML
     private void onMenu(ActionEvent event) {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/com/example/cincuentazo/view/Welcome.fxml")
-            );
-            Parent root = loader.load();
-
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
-            stage.setTitle("Cincuentazo");
-            stage.show();
-        } catch (IOException e) {
-            System.err.println("Error al volver a la pantalla de inicio: " + e.getMessage());
-        }
+        navigator.showWelcome();
     }
 
     private void initializeBotsTurn() {

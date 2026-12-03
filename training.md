@@ -120,6 +120,25 @@ Archivos: `src/main/resources/com/example/cincuentazo/view/Welcome.fxml`, `src/m
 - **Pseudo-clase `:selected`:** JavaFX la activa cuando el `ToggleButton` está seleccionado. Permite pintar el estado activo (`-fx-background-color`, `-fx-text-fill`, borde) sin lógica Java.
 - **Estados cubiertos:** reposo, `:hover`, `:selected` y `:selected:hover`; así el usuario ve qué opción está activa y cuál está bajo el cursor.
 
+## 2026-12-03 — Pasar la cantidad de rivales de Welcome a Game
+
+Archivos: `WelcomeController`, `Navigator`, `GameSetupAware`, `GameController`
+
+- **El problema:** `WelcomeController.onStart` obtenía `cantidadBots` del `ToggleGroup`, pero lo descartaba; `Navigator.showGame()` no recibía parámetros y `GameController.configurarPartida(...)` nunca se llamaba. Por eso el FXML mostraba siempre los tres bots.
+- **Flujo correcto:** `WelcomeController` lee el `userData` del `ToggleButton` seleccionado → `navigator.showGame(botCount)` → `Navigator` carga `Game.fxml` y llama `setBotCount(botCount)` → `GameController` muestra u oculta cada contenedor de bot.
+- **Dependency Inversion:** en vez de que `Navigator` haga cast a `GameController`, se creó la interfaz `GameSetupAware` en `service.navigation`. El servicio de navegación depende de la abstracción y el controlador concreto la implementa; es el mismo patrón que `SummaryAware`.
+- **Validación:** si no hay toggle seleccionado, `confirmAndStart` retorna sin navegar (ENTER también puede disparar la acción aunque el botón esté deshabilitado).
+
+## 2026-12-03 — Centralizar la navegación en `Navigator`
+
+Archivos: `Navigator`, `WelcomeController`, `GameController`
+
+- **Problema:** `WelcomeController.onRules` y `GameController.onRules` repetían `FXMLLoader` + `Scene` + `Modality` + `showAndWait`; `GameController.onMenu` repetía la carga de `Welcome.fxml`.
+- **Solución:** `Navigator.showRules()` centraliza la carga de `Rules.fxml`, la inyección del navegador, el CSS y la ventana modal (`initOwner`, `APPLICATION_MODAL`, `showAndWait`). Los controladores solo llaman `navigator.showRules()` o `navigator.showWelcome()`.
+- **`createScene(Parent)`:** helper privado que crea la `Scene` y adjunta `style.css`; lo usan tanto las escenas principales como el modal, evitando duplicar la ruta del CSS.
+- **Por qué modal y no cambio de escena:** Reglas se abre sobre la vista actual y su botón "Volver" cierra la ventana (`RuleController`), devolviendo al usuario al mismo punto. Si se reemplazara la escena principal, cerrar terminaría la app y se perdería la partida.
+- **Ownership:** `initOwner(stage)` hace que el modal dependa de la ventana principal, y `APPLICATION_MODAL` bloquea la interacción con la ventana de atrás mientras está abierto.
+
 ## Próximos conceptos (pendientes)
 
 - Fase 1: `Player` y `Table`.

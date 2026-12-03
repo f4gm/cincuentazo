@@ -7,7 +7,7 @@
 
 
 <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
-      prefHeight="520.0" prefWidth="580.0" spacing="20.0" xmlns="http://javafx.com/javafx/26"
+      prefHeight="520.0" prefWidth="580.0" spacing="20.0" xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.cincuentazo.controller.RuleController">
    <padding>
       <Insets bottom="30.0" left="30.0" right="30.0" top="30.0"/>
