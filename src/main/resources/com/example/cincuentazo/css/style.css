@@ -17,6 +17,12 @@
     -fx-text-fill: #0f172a;
 }
 
+.subtitle {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e6b38;
+}
+
 /* ---------- Buttons ---------- */
 
 .button {

@@ -15,6 +15,9 @@ import javafx.stage.Stage;
 public class Navigator {
     private final Stage stage;
 
+    /** Number of machine players of the last started match. */
+    private int lastBotCount = 3;
+
     public Navigator(Stage stage) {
         this.stage = stage;
     }
@@ -27,10 +30,11 @@ public class Navigator {
     }
 
     /**
-     * Displays the game scene with three machine players.
+     * Displays the game scene again with the number of machine players used by
+     * the last match.
      */
     public void showGame() {
-        showGame(3);
+        showGame(lastBotCount);
     }
 
     /**
@@ -40,6 +44,7 @@ public class Navigator {
      * @param botsNum number of machine players (1 to 3)
      */
     public void showGame(int botsNum) {
+        lastBotCount = botsNum;
         Object controller = show("/com/example/cincuentazo/view/Game.fxml");
 
         if (controller instanceof GameSetupAware setupAware) {

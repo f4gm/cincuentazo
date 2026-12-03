@@ -39,7 +39,6 @@ public class GameController implements Navigable, GameSetupAware {
 
     @FXML private Label sumLabel;
     @FXML private Label turnStateLabel;
-    @FXML private Label title;
     @FXML private ImageView deckImage;
     @FXML private ImageView currentCardImage;
     @FXML private Button buttonRules;
@@ -54,10 +53,6 @@ public class GameController implements Navigable, GameSetupAware {
     @FXML private VBox asDecision;
     @FXML private Button buttonAsOne;
     @FXML private Button buttonAsTen;
-
-    @FXML private VBox endGame;
-    @FXML private Label winnerLabel;
-    @FXML private Button restartButton;
 
     private ImageView[] playerCardsViews;
 
@@ -77,15 +72,14 @@ public class GameController implements Navigable, GameSetupAware {
         playerCardsViews = new ImageView[]{card1Image, card2Image, card3Image, card4Image};
 
         if (asDecision != null) asDecision.setVisible(false);
-        if (endGame != null) endGame.setVisible(false);
 
-        Image reverso = deckImageService.getBackCardImage();
+        Image backCardImage = deckImageService.getBackCardImage();
         if (deckImage != null) {
-            deckImage.setImage(reverso);
+            deckImage.setImage(backCardImage);
         }
-        assignReversoContainer(hboxCardsBot1, reverso);
-        assignReversoContainer(hboxCardsBot2, reverso);
-        assignReversoContainer(hboxCardsBot3, reverso);
+        assignBackContainer(hboxCardsBot1, backCardImage);
+        assignBackContainer(hboxCardsBot2, backCardImage);
+        assignBackContainer(hboxCardsBot3, backCardImage);
 
         // The navigator configures the real bot count after loading the FXML.
         // This default keeps the scene usable when it is loaded on its own.
@@ -102,12 +96,11 @@ public class GameController implements Navigable, GameSetupAware {
         resetPlayerContainers();
         pendingAceIndex = -1;
         if (asDecision != null) asDecision.setVisible(false);
-        if (endGame != null) endGame.setVisible(false);
 
         gameState = new GameState(botsNum);
 
         updatePlayerHand(gameState.getPlayerHand());
-        updateCartaMesa(gameState.getTableTopCard());
+        updateTableCard(gameState.getTableTopCard());
         updateSum(gameState.getCurrentSum());
         turnStateLabel.setText("Tu turno: selecciona una carta para jugar.");
         setActiveTurn(GameState.HUMAN);
@@ -130,7 +123,7 @@ public class GameController implements Navigable, GameSetupAware {
     }
 
 
-    private  void assignReversoContainer(HBox container, Image reverso) {
+    private  void assignBackContainer(HBox container, Image reverso) {
         if (container == null || reverso == null) return;
         for (Node nodo : container.getChildren()) {
             if (nodo instanceof ImageView imageView) {
@@ -161,7 +154,7 @@ public class GameController implements Navigable, GameSetupAware {
         sumLabel.setText("Suma en mesa: " + actualSum + " / 50");
     }
 
-    public void updateCartaMesa(Card cardIdentifier) {
+    public void updateTableCard(Card cardIdentifier) {
         currentCardImage.setImage(deckImageService.getCardImage(cardIdentifier));
     }
 
@@ -239,61 +232,6 @@ public class GameController implements Navigable, GameSetupAware {
         }
     }
 
-    public void showGameOver(String winnerGame) {
-        clearActiveTurn();
-
-        boolean humanWon = gameState != null && gameState.isHumanActive();
-        String winnerMessage = humanWon
-                ? "¡Felicidades, " + winnerGame + "! Ganaste la partida."
-                : "Ganador: " + winnerGame;
-
-        if (endGame != null) {
-            endGame.setStyle("-fx-background-color: rgba(0, 0, 0, 0.72);");
-            endGame.setAlignment(javafx.geometry.Pos.CENTER);
-
-            endGame.getChildren().clear();
-            endGame.getChildren().add(gameOverPanel(winnerMessage));
-
-            endGame.toFront();
-            endGame.setVisible(true);
-            return;
-        }
-
-        if (turnStateLabel != null && turnStateLabel.getScene() != null
-                && turnStateLabel.getScene().getRoot() instanceof javafx.scene.layout.StackPane rootPane) {
-            VBox overlay = new VBox();
-            overlay.setAlignment(javafx.geometry.Pos.CENTER);
-            overlay.setStyle("-fx-background-color: rgba(0, 0, 0, 0.72);");
-            overlay.getChildren().add(gameOverPanel(winnerMessage));
-            rootPane.getChildren().add(overlay);
-        }
-    }
-
-    private VBox gameOverPanel(String winnerMessage) {
-        VBox tarjeta = new VBox(18);
-        tarjeta.setAlignment(javafx.geometry.Pos.CENTER);
-        tarjeta.setMaxWidth(400);
-        tarjeta.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
-        tarjeta.setStyle("-fx-background-color: #ffffff; -fx-background-radius: 16; " +
-                "-fx-border-color: #f5c542; -fx-border-width: 2; -fx-border-radius: 16; -fx-padding: 30;");
-
-        Label titulo = new Label("¡PARTIDA FINALIZADA!");
-        titulo.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #1b1b1b;");
-
-        Label labelGanador = new Label(winnerMessage);
-        labelGanador.setStyle("-fx-font-size: 17px; -fx-text-fill: #1e6b38; -fx-font-weight: bold;");
-        labelGanador.setWrapText(true);
-
-        Button buttonRestart = new Button("Volver al Inicio");
-        buttonRestart.setStyle("-fx-background-color: #1e6b38; -fx-text-fill: #ffffff; " +
-                "-fx-font-size: 15px; -fx-font-weight: bold; -fx-padding: 10 24; " +
-                "-fx-background-radius: 10; -fx-cursor: hand;");
-        buttonRestart.setOnAction(this::onMenu);
-
-        tarjeta.getChildren().addAll(titulo, labelGanador, buttonRestart);
-        return tarjeta;
-    }
-
     @FXML
     public void onSelectCard(MouseEvent event) {
         if (gameState == null || !gameState.canHumanPlay()) {
@@ -353,7 +291,7 @@ public class GameController implements Navigable, GameSetupAware {
         }
 
         updateSum(gameState.getCurrentSum());
-        updateCartaMesa(playedCard);
+        updateTableCard(playedCard);
         updatePlayerHand(gameState.getPlayerHand());
         turnStateLabel.setText("¡Bien! Ahora haz clic en el mazo para robar una carta.");
     }
@@ -374,7 +312,7 @@ public class GameController implements Navigable, GameSetupAware {
     }
 
     @FXML
-    private void onAsUno(ActionEvent event) {
+    private void onAsOne(ActionEvent event) {
         showModalAs(false);
         if (pendingAceIndex != -1) {
             int idx = pendingAceIndex;
@@ -384,7 +322,7 @@ public class GameController implements Navigable, GameSetupAware {
     }
 
     @FXML
-    private void onAsDiez(ActionEvent event) {
+    private void onAsTen(ActionEvent event) {
         showModalAs(false);
         if (pendingAceIndex != -1) {
             int idx = pendingAceIndex;
@@ -396,11 +334,6 @@ public class GameController implements Navigable, GameSetupAware {
     @FXML
     private void onRules(ActionEvent event) {
         navigator.showRules();
-    }
-
-    @FXML
-    private void onMenu(ActionEvent event) {
-        navigator.showWelcome();
     }
 
     /**
@@ -449,7 +382,7 @@ public class GameController implements Navigable, GameSetupAware {
                 final int sumAfterPlay = gameState.getCurrentSum();
 
                 Platform.runLater(() -> {
-                    updateCartaMesa(playedCard);
+                    updateTableCard(playedCard);
                     updateSum(sumAfterPlay);
                     turnStateLabel.setText(botName + " jugó una carta. Robando del mazo...");
                 });
@@ -516,7 +449,7 @@ public class GameController implements Navigable, GameSetupAware {
     }
 
     /**
-     * Shows the game-over panel with the name of the only player left.
+     * Builds the final message and navigates to the game-over scene.
      */
     private void showGameOverForCurrentState() {
         int winner = gameState.getWinnerIndex();
@@ -529,9 +462,11 @@ public class GameController implements Navigable, GameSetupAware {
             default -> "Nadie";
         };
 
-        showGameOver(winnerName);
-    }
+        String message = winner == GameState.HUMAN
+                ? "¡Felicidades, " + winnerName + "! Ganaste la partida."
+                : "Ganador: " + winnerName;
 
-    @FXML
-    private void onNewGame(ActionEvent event) {}
+        clearActiveTurn();
+        navigator.showGameOver(message);
+    }
 }

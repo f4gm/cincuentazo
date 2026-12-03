@@ -147,7 +147,7 @@ Archivos: `GameController`, `style.css`
 - **Una sola fuente de verdad:** `playerContainer(int)` traduce el índice del jugador (0 = humano, 1–3 = bots) al `VBox` correspondiente. `setActiveTurn` y `clearActiveTurn` se apoyan en ese método, en vez de repetir un `switch` en cada parte del flujo.
 - **Clase CSS dinámica:** `setActiveTurn` primero limpia todos los contenedores y luego agrega `active-turn` al correcto con `getStyleClass().add(...)`. Así nunca quedan dos jugadores iluminados al mismo tiempo.
 - **Hilo de UI:** los turnos de los bots corren en un hilo daemon; por eso la clase se modifica dentro de `Platform.runLater`, igual que el texto de estado. Modificar nodos de JavaFX fuera del hilo de la aplicación es un error.
-- **Estados que limpian el resaltado:** `markEliminatedPlayer` quita la clase del jugador eliminado y `showGameOver` limpia todos los contenedores. El humano se resalta al inicio (`startNewGame`) y al recuperar su turno (`preparePlayerTurn`); cada bot se resalta al comenzar su turno.
+- **Estados que limpian el resaltado:** `markEliminatedPlayer` quita la clase del jugador eliminado y `showGameOverForCurrentState` limpia todos los contenedores antes de navegar. El humano se resalta al inicio (`startNewGame`) y al recuperar su turno (`preparePlayerTurn`); cada bot se resalta al comenzar su turno.
 
 ## 2026-12-03 — Separar la lógica del juego en `GameState`
 
@@ -161,6 +161,17 @@ Archivos: `GameState`, `GameController`, `GameStateTest`
 - **Inyección de `Random`:** `GameState(int botCount, Random random)` permite repetir el reparto en pruebas; el controlador usa el constructor sin `Random`.
 - **Pruebas sin JavaFX:** `GameStateTest` verifica reparto, suma inicial, jugada + robo, eliminación, fin de juego y jugadas de los bots sin instanciar el toolkit gráfico.
 - **Threading:** el controlador sigue ejecutando los turnos de los bots en un hilo daemon y agenda los cambios de UI con `Platform.runLater`; el modelo se muta en secuencia (primero el hilo de bots, luego el hilo de JavaFX).
+
+## 2026-12-03 — Fin de partida como escena (`GameOver.fxml`)
+
+Archivos: `GameController`, `GameOverController`, `Navigator`, `GameOver.fxml`, `style.css`
+
+- **Problema:** el fin de partida se mostraba como un modal construido a mano dentro de `Game.fxml`. Eso obligaba a mantener en el controlador un `VBox` overlay, estilos inline y un botón de reinicio que vivían solo para ese caso.
+- **Solución:** `GameController.showGameOverForCurrentState()` arma el mensaje final y llama `navigator.showGameOver(message)`. El `Navigator` carga `GameOver.fxml`, inyecta el navegador y pasa el texto por la interfaz `SummaryAware`; el modal desaparece de `Game.fxml`.
+- **Separación de responsabilidades:** el controlador del juego decide *cuándo* termina la partida y *qué* mensaje mostrar; `GameOverController` solo presenta ese mensaje y ofrece reiniciar. Ninguno de los dos construye escenas por su cuenta.
+- **Reinicio con la misma configuración:** `Navigator` guarda `lastBotCount` cada vez que se llama `showGame(int)`. `showGame()` sin argumentos reutiliza ese valor, así el botón "Jugar de nuevo" conserva la cantidad de rivales elegida en lugar de volver siempre a tres.
+- **`SummaryAware` frente a pasar datos por constructor:** no se puede pasar el mensaje al constructor del controlador porque el `FXMLLoader` lo instancia. La interfaz funciona como contrato de inyección posterior al `load()`, el mismo patrón que `Navigable` y `GameSetupAware`.
+- **Ventaja de la escena separada:** el fin de partida tiene su propio FXML y CSS, se puede rediseñar sin tocar la mesa de juego y evita dejar nodos ocultos en `Game.fxml`.
 
 ## Próximos conceptos (pendientes)
 
