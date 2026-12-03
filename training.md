@@ -97,6 +97,29 @@ Archivo: `src/main/java/com/example/cincuentazo/service/deck/DeckImageService.ja
 - **Verificación de la implementación:** mapea `Suit`+`Rank` → `<suit>_<rank>` (sin extensión `.png`); los 52 nombres coinciden con los archivos de `src/main/resources/com/example/cincuentazo/playing-cards`; `Card` (record) ya valida que `rank`/`suit` no sean `null`, pero `getCardImage*` lanza `NullPointerException` si `card` es `null`; `case null, default` en el `switch` requiere **Java 21**, que coincide con `maven.compiler.source/target=21` en `pom.xml`. Solo construye nombres/rutas; no carga imágenes.
 - **Estilo:** la Javadoc existente del proyecto (`Card`, `Rank`, `Suit`) está en inglés; se mantiene el mismo idioma.
 
+## 2026-12-03 — Separación estructura (FXML) / estilo (CSS) en JavaFX
+
+Archivos: `src/main/resources/com/example/cincuentazo/view/Game.fxml`, `src/main/resources/com/example/cincuentazo/css/style.css`
+
+- **Qué va en FXML y qué va en CSS:** el FXML describe la **estructura y el layout** (contenedores, jerarquía, `alignment`, `spacing`, `padding`, tamaños preferidos) y el CSS describe la **apariencia** (colores, fuentes, bordes, sombras, cursores). El atributo `style="..."` es CSS incrustado en el FXML y se evita para no tener dos fuentes de verdad.
+- **`fx:id` no es una clase CSS:** `fx:id="card"` solo sirve para inyectar el nodo en el controlador (`@FXML`). No activa el selector `.card`. Para CSS se usa `styleClass="..."`, que sí agrega la clase al nodo.
+- **Clases implícitas de JavaFX:** todo `Button` ya trae la clase `button`, por eso `.button` se aplica aunque el FXML no declare `styleClass="button"`. El nodo raíz de cada `Scene` recibe la clase `root`.
+- **Carga de la hoja de estilos:** `Navigator.show(...)` agrega `style.css` a cada `Scene`, por eso las reglas sirven para todas las vistas y no hace falta repetir `stylesheets` en cada FXML.
+- **Cursor como presentación:** `<cursor><Cursor fx:constant="HAND"/></cursor>` es estilo embebido en el FXML; se reemplazó por `.clickable-card { -fx-cursor: hand; }` y `styleClass="clickable-card"` en las cartas/mazo clicables.
+- **Propiedad inválida:** `-fx-transition` no existe en JavaFX CSS. JavaFX no soporta transiciones CSS; esa declaración se ignoraba y se eliminó junto con `.player-card`.
+- **Mantener el layout en FXML:** mover tamaños y espaciados a CSS duplica la fuente de verdad y hace que la vista previa de Scene Builder (que edita FXML) no coincida con la app. Por eso el layout se queda en el FXML y al CSS solo pasa lo visual.
+- **Estilos inline en Java:** `GameController.showGameOver` todavía usa `setStyle(...)` para el panel de fin de partida. Es el siguiente candidato a mover a clases CSS (`.modal-background`, `.modal-card`, etc.) para completar la separación.
+- **Idioma de los comentarios:** los comentarios del código (CSS, FXML, Java) se escriben siempre en inglés; la documentación del proyecto (`training.md`, `agents.md`) se mantiene en español.
+
+## 2026-12-03 — Estilos de `ToggleGroup` / `ToggleButton` en JavaFX
+
+Archivos: `src/main/resources/com/example/cincuentazo/view/Welcome.fxml`, `src/main/resources/com/example/cincuentazo/css/style.css`
+
+- **`ToggleGroup` no es un nodo:** no hereda de `Node`, por lo tanto no tiene `styleClass` ni acepta CSS. El grupo solo coordina qué `ToggleButton` está seleccionado; el estilo se aplica a los botones.
+- **Clase CSS propia:** se agregó `styleClass="option-toggle"` a los tres `ToggleButton` y se definió `.option-toggle` en `style.css`. No basta `.button`, porque un `ToggleButton` trae la clase `toggle-button`, no `button`.
+- **Pseudo-clase `:selected`:** JavaFX la activa cuando el `ToggleButton` está seleccionado. Permite pintar el estado activo (`-fx-background-color`, `-fx-text-fill`, borde) sin lógica Java.
+- **Estados cubiertos:** reposo, `:hover`, `:selected` y `:selected:hover`; así el usuario ve qué opción está activa y cuál está bajo el cursor.
+
 ## Próximos conceptos (pendientes)
 
 - Fase 1: `Player` y `Table`.

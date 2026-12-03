@@ -18,7 +18,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -43,27 +42,27 @@ public class GameController implements Navigable {
     @FXML private HBox hboxCardsBot2;
     @FXML private HBox hboxCardsBot3;
 
-    @FXML private Label labelSuma;
-    @FXML private Label labelEstadoTurno;
-    @FXML private Label titulo;
-    @FXML private ImageView imgMazo;
-    @FXML private ImageView imgCartaMesa;
+    @FXML private Label sumLabel;
+    @FXML private Label turnStateLabel;
+    @FXML private Label title;
+    @FXML private ImageView deckImage;
+    @FXML private ImageView currentCardImage;
     @FXML private Button buttonRules;
 
     @FXML private VBox vboxPlayer;
-    @FXML private HBox hboxManoPlayer;
-    @FXML private ImageView imgCarta1;
-    @FXML private ImageView imgCarta2;
-    @FXML private ImageView imgCarta3;
-    @FXML private ImageView imgCarta4;
+    @FXML private HBox hboxPlayerHand;
+    @FXML private ImageView card1Image;
+    @FXML private ImageView card2Image;
+    @FXML private ImageView card3Image;
+    @FXML private ImageView card4Image;
 
-    @FXML private VBox eleccionAs;
-    @FXML private Button buttonAsUno;
-    @FXML private Button buttonAsDiez;
+    @FXML private VBox asDecision;
+    @FXML private Button buttonAsOne;
+    @FXML private Button buttonAsTen;
 
-    @FXML private VBox finJuego;
-    @FXML private Label labelGanador;
-    @FXML private Button buttonRestart;
+    @FXML private VBox endGame;
+    @FXML private Label winnerLabel;
+    @FXML private Button restartButton;
 
     private ImageView[] playerCardsViews;
 
@@ -91,14 +90,14 @@ public class GameController implements Navigable {
 
     @FXML
     public void initialize() {
-        playerCardsViews = new ImageView[]{imgCarta1, imgCarta2, imgCarta3, imgCarta4};
+        playerCardsViews = new ImageView[]{card1Image, card2Image, card3Image, card4Image};
 
-        if (eleccionAs != null) eleccionAs.setVisible(false);
-        if (finJuego != null) finJuego.setVisible(false);
+        if (asDecision != null) asDecision.setVisible(false);
+        if (endGame != null) endGame.setVisible(false);
 
         Image reverso = deckImageService.getBackCardImage();
-        if (imgMazo != null) {
-            imgMazo.setImage(reverso);
+        if (deckImage != null) {
+            deckImage.setImage(reverso);
         }
         assignReversoContainer(hboxCardsBot1, reverso);
         assignReversoContainer(hboxCardsBot2, reverso);
@@ -169,11 +168,11 @@ public class GameController implements Navigable {
     }
 
     public void updateSum(int actualSum) {
-        labelSuma.setText("Suma en mesa: " + actualSum + " / 50");
+        sumLabel.setText("Suma en mesa: " + actualSum + " / 50");
     }
 
     public void updateCartaMesa(Card cardIdentifier) {
-        imgCartaMesa.setImage(deckImageService.getCardImage(cardIdentifier));
+        currentCardImage.setImage(deckImageService.getCardImage(cardIdentifier));
     }
 
     public void updatePlayerHand(List<Card> cardsHand) {
@@ -205,16 +204,16 @@ public class GameController implements Navigable {
     }
 
     public void updateStatusTurn(String message, boolean playerTurn) {
-        if (labelEstadoTurno != null) {
-            labelEstadoTurno.setText(message);
+        if (turnStateLabel != null) {
+            turnStateLabel.setText(message);
         }
         this.canPlayCard = playerTurn;
         this. mustDrawCard = false;
     }
 
     public void showModalAs(boolean visible) {
-        if (eleccionAs != null) {
-            eleccionAs.setVisible(visible);
+        if (asDecision != null) {
+            asDecision.setVisible(visible);
         }
     }
 
@@ -223,20 +222,20 @@ public class GameController implements Navigable {
                 ? "¡Felicidades, " + winnerGame + "! Ganaste la partida."
                 : "Ganador: " + winnerGame;
 
-        if (finJuego != null) {
-            finJuego.setStyle("-fx-background-color: rgba(0, 0, 0, 0.72);");
-            finJuego.setAlignment(javafx.geometry.Pos.CENTER);
+        if (endGame != null) {
+            endGame.setStyle("-fx-background-color: rgba(0, 0, 0, 0.72);");
+            endGame.setAlignment(javafx.geometry.Pos.CENTER);
 
-            finJuego.getChildren().clear();
-            finJuego.getChildren().add(gameOverPanel(winnerMessage));
+            endGame.getChildren().clear();
+            endGame.getChildren().add(gameOverPanel(winnerMessage));
 
-            finJuego.toFront();
-            finJuego.setVisible(true);
+            endGame.toFront();
+            endGame.setVisible(true);
             return;
         }
 
-        if (labelEstadoTurno != null && labelEstadoTurno.getScene() != null
-                && labelEstadoTurno.getScene().getRoot() instanceof javafx.scene.layout.StackPane rootPane) {
+        if (turnStateLabel != null && turnStateLabel.getScene() != null
+                && turnStateLabel.getScene().getRoot() instanceof javafx.scene.layout.StackPane rootPane) {
             VBox overlay = new VBox();
             overlay.setAlignment(javafx.geometry.Pos.CENTER);
             overlay.setStyle("-fx-background-color: rgba(0, 0, 0, 0.72);");
@@ -295,14 +294,14 @@ public class GameController implements Navigable {
 
         boolean isPlayable = posibleValue.stream().anyMatch(v -> currentSum + v <= 50);
         if (!isPlayable) {
-            labelEstadoTurno.setText("Esa carta excede 50. Elige otra carta de tu mano.");
+            turnStateLabel.setText("Esa carta excede 50. Elige otra carta de tu mano.");
             return;
         }
 
         if (posibleValue.size() > 1) {
             pendingAceIndex = selectIndex;
-            if (buttonAsDiez != null) {
-                buttonAsDiez.setDisable((currentSum + 10 > 50));
+            if (buttonAsTen != null) {
+                buttonAsTen.setDisable((currentSum + 10 > 50));
             }
             showModalAs(true);
             return;
@@ -325,7 +324,7 @@ public class GameController implements Navigable {
 
         canPlayCard = false;
         mustDrawCard = true;
-        labelEstadoTurno.setText("¡Bien! Ahora haz clic en el mazo para robar una carta.");
+        turnStateLabel.setText("¡Bien! Ahora haz clic en el mazo para robar una carta.");
 
 
     }
@@ -333,7 +332,7 @@ public class GameController implements Navigable {
     @FXML
     private void onPickCard(MouseEvent event) {
         if (!mustDrawCard) {
-            labelEstadoTurno.setText("Primero debes jugar una carta válida de tu mano.");
+            turnStateLabel.setText("Primero debes jugar una carta válida de tu mano.");
             return;
         }
 
@@ -440,7 +439,7 @@ public class GameController implements Navigable {
                 final String botName = "Bot " + (b + 1);
 
                 Platform.runLater(() ->
-                        labelEstadoTurno.setText("Turno de " + botName + " pensando...")
+                        turnStateLabel.setText("Turno de " + botName + " pensando...")
                 );
 
                 try {
@@ -460,7 +459,7 @@ public class GameController implements Navigable {
 
                     Platform.runLater(() -> {
                         markEliminatedPlayer(botIndex + 1);
-                        labelEstadoTurno.setText(botName + " no tiene jugadas válidas y fue eliminado.");
+                        turnStateLabel.setText(botName + " no tiene jugadas válidas y fue eliminado.");
                     });
 
                     if (verifyGameOver()) return;
@@ -475,7 +474,7 @@ public class GameController implements Navigable {
                 Platform.runLater(() -> {
                     updateCartaMesa(playedCard);
                     updateSum(currentSum);
-                    labelEstadoTurno.setText(botName + " jugó una carta. Robando del mazo...");
+                    turnStateLabel.setText(botName + " jugó una carta. Robando del mazo...");
                 });
 
                 try {
@@ -537,14 +536,14 @@ public class GameController implements Navigable {
             playerHand.clear();
             updatePlayerHand(playerHand);
             markEliminatedPlayer(0);
-            labelEstadoTurno.setText("No tienes jugadas válidas. Has sido eliminado.");
+            turnStateLabel.setText("No tienes jugadas válidas. Has sido eliminado.");
 
             if (!verifyGameOver()) {
                 initializeBotsTurn();
             }
         } else {
             canPlayCard = true;
-            labelEstadoTurno.setText("Tu turno: selecciona una carta.");
+            turnStateLabel.setText("Tu turno: selecciona una carta.");
         }
     }
 

@@ -8,7 +8,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.input.KeyEvent;
@@ -24,7 +23,7 @@ import java.io.IOException;
 public class WelcomeController implements Navigable {
 
     @FXML
-    private ToggleGroup grupoOponentes;
+    private ToggleGroup opponentsGroup;
 
     @FXML
     private ToggleButton button1Bot;
@@ -36,10 +35,10 @@ public class WelcomeController implements Navigable {
     private ToggleButton button3Bot;
 
     @FXML
-    private Button buttonStart;
+    private Button startButton;
 
     @FXML
-    private Button buttonRules;
+    private Button rulesButton;
 
 
     private Navigator navigator;
@@ -62,9 +61,9 @@ public class WelcomeController implements Navigable {
         button2Bot.setUserData(2);
         button3Bot.setUserData(3);
 
-        buttonStart.disableProperty().bind(grupoOponentes.selectedToggleProperty().isNull());
-        buttonStart.setFocusTraversable(false);
-        buttonStart.sceneProperty().addListener((observable, oldScene, scene) -> {
+        startButton.disableProperty().bind(opponentsGroup.selectedToggleProperty().isNull());
+        startButton.setFocusTraversable(false);
+        startButton.sceneProperty().addListener((observable, oldScene, scene) -> {
             if (scene != null) {
                 scene.addEventHandler(KeyEvent.KEY_PRESSED, new EnterKeyAdapter(this::confirmAndStart));
             }
@@ -81,7 +80,7 @@ public class WelcomeController implements Navigable {
 
         confirmAndStart();
 
-        ToggleButton seleccionado = (ToggleButton) grupoOponentes.getSelectedToggle();
+        ToggleButton seleccionado = (ToggleButton) opponentsGroup.getSelectedToggle();
         int cantidadBots = (int) seleccionado.getUserData();
 
     }

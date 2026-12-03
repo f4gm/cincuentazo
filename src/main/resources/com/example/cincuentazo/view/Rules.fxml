@@ -6,26 +6,24 @@
 <?import javafx.scene.layout.VBox?>
 
 
-<VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="520.0" prefWidth="580.0" spacing="20.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.cincuentazo.controller.RuleController">
+<VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+      prefHeight="520.0" prefWidth="580.0" spacing="20.0" xmlns="http://javafx.com/javafx/26"
+      xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.cincuentazo.controller.RuleController">
    <padding>
-      <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
+      <Insets bottom="30.0" left="30.0" right="30.0" top="30.0"/>
    </padding>
-   <children>
-      <Label text="REGLAS DEL JUEGO" />
-      <VBox prefHeight="200.0" prefWidth="100.0" spacing="10.0">
-         <padding>
-            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-         </padding>
-         <children>
-            <Label text="• Objetivo: Ser el último jugador en pie sin que la suma de la mesa supere 50." />
-            <Label text="• Cartas 2 al 8 y 10: Suman su mismo valor numérico a la mesa." />
-            <Label text="• Carta 9: No suma ni resta puntos (vale 0)." />
-            <Label text="• Letras J, Q y K: Restan 10 puntos a la suma de la mesa." />
-            <Label text="• Letra A (As): Suma 1 o 10 puntos según te convenga." />
-            <Label text="• Turno: Juega 1 carta válida y roba 1 del mazo para tener siempre 4. " />
-            <Label text="• Si no puedes jugar ninguna carta, quedas eliminado." />
-         </children>
-      </VBox>
-      <Button fx:id="buttonClose" mnemonicParsing="false" onAction="#onCloseRules" text="Volver" />
-   </children>
+   <Label text="REGLAS DEL JUEGO"/>
+   <VBox prefHeight="200.0" prefWidth="100.0" spacing="10.0">
+      <padding>
+         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
+      </padding>
+      <Label text="• Objetivo: Ser el último jugador en pie sin que la suma de la mesa supere 50."/>
+      <Label text="• Cartas 2 al 8 y 10: Suman su mismo valor numérico a la mesa."/>
+      <Label text="• Carta 9: No suma ni resta puntos (vale 0)."/>
+      <Label text="• Letras J, Q y K: Restan 10 puntos a la suma de la mesa."/>
+      <Label text="• Letra A (As): Suma 1 o 10 puntos según te convenga."/>
+      <Label text="• Turno: Juega 1 carta válida y roba 1 del mazo para tener siempre 4. "/>
+      <Label text="• Si no puedes jugar ninguna carta, quedas eliminado."/>
+   </VBox>
+   <Button fx:id="buttonClose" mnemonicParsing="false" onAction="#onCloseRules" text="Volver"/>
 </VBox>
