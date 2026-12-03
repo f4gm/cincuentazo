@@ -18,6 +18,11 @@ public class Navigator {
     /** Number of machine players of the last started match. */
     private int lastBotCount = 3;
 
+    /**
+     * Creates a navigator bound to the main application window.
+     *
+     * @param stage main stage where every scene is displayed
+     */
     public Navigator(Stage stage) {
         this.stage = stage;
     }

@@ -26,17 +26,37 @@ public class GameState {
     /** Player index used for the human player. */
     public static final int HUMAN = 0;
 
+    /** Generator used to shuffle and deal the cards. */
     private final Random random;
+
+    /** Human player's hand; a {@code null} slot is a card already played. */
     private final List<Card> playerHand = new ArrayList<>(HAND_SIZE);
+
+    /** Hands of the machine players, indexed from 0. */
     private final List<List<Card>> botHands = new ArrayList<>(MAX_BOTS);
+
+    /** Cards played on the table; the last element is the visible card. */
     private final List<Card> tablePile = new ArrayList<>();
+
+    /** Tells which machine players are still in the match. */
     private final boolean[] activeBot = new boolean[MAX_BOTS];
 
+    /** Number of machine players in this match. */
     private final int botCount;
+
+    /** Draw pile. */
     private Deck deck;
+
+    /** Current table sum. */
     private int currentSum;
+
+    /** Tells whether the human player is still in the match. */
     private boolean activePlayer;
+
+    /** Tells whether the human player may play right now. */
     private boolean humanTurn;
+
+    /** Tells whether the human player owes a card drawn from the deck. */
     private boolean mustDraw;
 
     /**
@@ -44,6 +64,8 @@ public class GameState {
      * generator, then deals the initial hands and the initial table card.
      *
      * @param botCount number of machine players (1 to 3)
+     * @throws IllegalArgumentException if {@code botCount} is outside
+     *                                  {@code 1..}{@link #MAX_BOTS}
      */
     public GameState(int botCount) {
         this(botCount, new Random());
@@ -55,6 +77,9 @@ public class GameState {
      * @param botCount number of machine players (1 to 3)
      * @param random   generator used to shuffle and deal, injected so tests can
      *                 make the match repeatable
+     * @throws IllegalArgumentException if {@code botCount} is outside
+     *                                  {@code 1..}{@link #MAX_BOTS}
+     * @throws NullPointerException     if {@code random} is {@code null}
      */
     public GameState(int botCount, Random random) {
         if (botCount < 1 || botCount > MAX_BOTS) {
@@ -130,19 +155,11 @@ public class GameState {
      *
      * @param botIndex machine player index (0 to {@link #getBotCount()} - 1)
      * @return a copy of that machine player's hand
+     * @throws IllegalArgumentException if {@code botIndex} is outside the match
      */
     public List<Card> getBotHand(int botIndex) {
         requireBotIndex(botIndex);
         return new ArrayList<>(botHands.get(botIndex));
-    }
-
-    /**
-     * Returns a snapshot of the cards currently on the table.
-     *
-     * @return a copy of the table pile, with the top card last
-     */
-    public List<Card> getTablePile() {
-        return new ArrayList<>(tablePile);
     }
 
     /**
@@ -186,6 +203,7 @@ public class GameState {
      *
      * @param botIndex machine player index (0 to {@link #getBotCount()} - 1)
      * @return {@code true} while that machine player has not been eliminated
+     * @throws IllegalArgumentException if {@code botIndex} is outside the match
      */
     public boolean isBotActive(int botIndex) {
         requireBotIndex(botIndex);
@@ -278,7 +296,8 @@ public class GameState {
      * @param handIndex position of the card in the human player's hand
      * @param value     value chosen for the card (the ace allows 1 or 10)
      * @return the card that was played
-     * @throws IllegalStateException    when it is not the human player's turn
+     * @throws IllegalStateException    when the human player is not active or
+     *                                  must draw a card first
      * @throws IllegalArgumentException when the index or value is not valid
      */
     public Card playHumanCard(int handIndex, int value) {
@@ -340,6 +359,8 @@ public class GameState {
      * @param botIndex machine player index (0 to {@link #getBotCount()} - 1)
      * @return the played card and its value, or {@code null} when the machine
      * player has no valid card and must be eliminated
+     * @throws IllegalArgumentException if {@code botIndex} is outside the match
+     * @throws IllegalStateException    if the machine player is not active
      */
     public BotPlay playBotCard(int botIndex) {
         requireBotIndex(botIndex);
@@ -366,6 +387,7 @@ public class GameState {
      *
      * @param botIndex machine player index (0 to {@link #getBotCount()} - 1)
      * @return the drawn card, or {@code null} when no card can be drawn
+     * @throws IllegalArgumentException if {@code botIndex} is outside the match
      */
     public Card drawForBot(int botIndex) {
         requireBotIndex(botIndex);
@@ -383,6 +405,8 @@ public class GameState {
      *
      * @param playerIndex {@link #HUMAN} for the human player, or 1 to
      *                    {@link #getBotCount()} for a machine player
+     * @throws IllegalArgumentException if {@code playerIndex} is not a player
+     *                                  of this match
      */
     public void eliminatePlayer(int playerIndex) {
         if (playerIndex == HUMAN) {

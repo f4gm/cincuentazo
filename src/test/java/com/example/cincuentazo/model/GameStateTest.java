@@ -12,6 +12,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * Unit tests for {@link GameState}: dealing, turn phases, playing, drawing,
+ * elimination and end-of-game detection without loading JavaFX.
+ */
 class GameStateTest {
 
     @Test

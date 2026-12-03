@@ -14,6 +14,10 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Tests for {@link DeckImageService}: file-name mapping, bundled resources and
+ * JavaFX image loading.
+ */
 @DisplayName("DeckImageService")
 class DeckImageServiceTest {
 

@@ -5,8 +5,12 @@ package com.example.cincuentazo.model;
  * rules; it only identifies the card.
  */
 public enum Suit {
+    /** Clubs. */
     CLUBS,
+    /** Diamonds. */
     DIAMONDS,
+    /** Hearts. */
     HEARTS,
+    /** Spades. */
     SPADES
 }

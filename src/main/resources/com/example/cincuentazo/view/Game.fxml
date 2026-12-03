@@ -16,7 +16,7 @@
             </BorderPane.margin>
             <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="20.0">
                <Label text="CINCUENTAZO"/>
-               <Button fx:id="buttonRules" mnemonicParsing="false" onAction="#onRules" text="Reglas"/>
+               <Button mnemonicParsing="false" onAction="#onRules" text="Reglas"/>
             </HBox>
             <Label fx:id="turnStateLabel" minWidth="-Infinity" text="Tu turno: selecciona una carta"/>
             <VBox fx:id="vboxBot2" alignment="CENTER" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
@@ -85,7 +85,7 @@
                <Insets bottom="20.0" left="20.0" right="20.0" top="10.0"/>
             </padding>
             <Label text="Tu mano"/>
-            <HBox fx:id="hboxPlayerHand" alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="15.0">
+            <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="15.0">
                <ImageView fx:id="card1Image" fitHeight="140.0" fitWidth="95.0" onMouseClicked="#onSelectCard"
                           pickOnBounds="true" preserveRatio="true" styleClass="clickable-card"/>
                <ImageView fx:id="card2Image" fitHeight="140.0" fitWidth="95.0" onMouseClicked="#onSelectCard"
@@ -106,7 +106,7 @@
          </padding>
          <Label text="Jugaste un As, ¿que valor deseas sumar?"/>
          <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="20.0">
-            <Button fx:id="buttonAsOne" mnemonicParsing="false" onAction="#onAsOne" styleClass="button-as"
+            <Button mnemonicParsing="false" onAction="#onAsOne" styleClass="button-as"
                     text="+1 Punto"/>
             <Button fx:id="buttonAsTen" mnemonicParsing="false" onAction="#onAsTen" styleClass="button-as"
                     text="+10 Puntos"/>

@@ -11,7 +11,10 @@ import java.util.Random;
  */
 public class Deck {
 
+    /** Cards remaining in the deck. Index 0 is the top card. */
     private final List<Card> cards = new ArrayList<>();
+
+    /** Random generator used by every shuffle. */
     private final Random random;
 
     /**

@@ -15,27 +15,35 @@ import javafx.scene.input.KeyEvent;
  */
 public class WelcomeController implements Navigable {
 
+    /** Toggle group that keeps only one opponent count selected. */
     @FXML
     private ToggleGroup opponentsGroup;
 
+    /** Toggle that selects one machine player. */
     @FXML
     private ToggleButton button1Bot;
 
+    /** Toggle that selects two machine players. */
     @FXML
     private ToggleButton button2Bot;
 
+    /** Toggle that selects three machine players. */
     @FXML
     private ToggleButton button3Bot;
 
+    /** Button that starts the match. */
     @FXML
     private Button startButton;
 
-    @FXML
-    private Button rulesButton;
-
-
+    /** Navigator used to open the game or the rules window. */
     private Navigator navigator;
 
+    /**
+     * Stores the navigator injected by {@link Navigator} after the FXML has
+     * been loaded.
+     *
+     * @param navigator the shared navigator instance
+     */
     @Override
     public void setNavigator(Navigator navigator) {
         this.navigator = navigator;
@@ -90,6 +98,9 @@ public class WelcomeController implements Navigable {
         }
     }
 
+    /**
+     * Opens the rules window.
+     */
     @FXML
     private void onRules() {
         navigator.showRules();

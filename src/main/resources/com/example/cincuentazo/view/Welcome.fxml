@@ -22,5 +22,5 @@
       <ToggleButton fx:id="button3Bot" mnemonicParsing="false" styleClass="option-toggle" text="Tres Rivales" toggleGroup="$opponentsGroup"/>
    </HBox>
    <Button fx:id="startButton" mnemonicParsing="false" onAction="#onStart" text="Iniciar Partida"/>
-   <Button fx:id="rulesButton" mnemonicParsing="false" onAction="#onRules" text="Reglas"/>
+   <Button mnemonicParsing="false" onAction="#onRules" text="Reglas"/>
 </VBox>

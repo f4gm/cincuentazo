@@ -1,3 +1,7 @@
+/**
+ * Cincuentazo JavaFX application module: exposes the launcher package and
+ * opens the controller and model packages to FXML and the test framework.
+ */
 module com.example.cincuentazo {
     requires javafx.controls;
     requires javafx.fxml;

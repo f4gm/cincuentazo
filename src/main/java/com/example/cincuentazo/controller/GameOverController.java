@@ -11,13 +11,22 @@ import javafx.scene.control.Label;
  * provided by the Navigator and restarts the game.
  */
 public class GameOverController implements Navigable, SummaryAware {
+
+    /** Navigator used to return to a new match. */
     private Navigator navigator;
 
+    /**
+     * Stores the navigator injected by {@link Navigator} after the FXML has
+     * been loaded.
+     *
+     * @param navigator the shared navigator instance
+     */
     @Override
     public void setNavigator(Navigator navigator) {
         this.navigator = navigator;
     }
 
+    /** Label that displays the summary passed by the navigator. */
     @FXML
     private Label messageLabel;
 

@@ -25,5 +25,5 @@
       <Label text="• Turno: Juega 1 carta válida y roba 1 del mazo para tener siempre 4. "/>
       <Label text="• Si no puedes jugar ninguna carta, quedas eliminado."/>
    </VBox>
-   <Button fx:id="buttonClose" mnemonicParsing="false" onAction="#onCloseRules" text="Volver"/>
+   <Button mnemonicParsing="false" onAction="#onCloseRules" text="Volver"/>
 </VBox>

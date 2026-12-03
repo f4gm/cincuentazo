@@ -10,6 +10,9 @@ import java.util.Optional;
  */
 public class AlertHelper {
 
+    /**
+     * Prevents instantiation: this class only exposes static helpers.
+     */
     private AlertHelper() {
     }
 

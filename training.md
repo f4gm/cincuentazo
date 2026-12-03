@@ -173,6 +173,26 @@ Archivos: `GameController`, `GameOverController`, `Navigator`, `GameOver.fxml`, 
 - **`SummaryAware` frente a pasar datos por constructor:** no se puede pasar el mensaje al constructor del controlador porque el `FXMLLoader` lo instancia. La interfaz funciona como contrato de inyección posterior al `load()`, el mismo patrón que `Navigable` y `GameSetupAware`.
 - **Ventaja de la escena separada:** el fin de partida tiene su propio FXML y CSS, se puede rediseñar sin tocar la mesa de juego y evita dejar nodos ocultos en `Game.fxml`.
 
+## 2026-12-03 — Documentación con Javadoc
+
+Archivos: todo `src/main/java`, `module-info.java` y clases de prueba
+
+- **Qué se documentó:** cada clase, enum, record, constante pública, campo, constructor y método (público y privado) con un bloque `/** ... */`. Se usan `@param`, `@return`, `@throws`, `{@link ...}` y `{@code ...}` donde corresponde.
+- **Por qué:** el enunciado exige Javadoc; además, es la documentación que IntelliJ muestra al autocompletar y permite generar HTML navegable con Maven.
+- **Doclint:** el plugin de Javadoc valida que las etiquetas correspondan a parámetros reales y que la API pública tenga descripciones. Las dos advertencias iniciales eran constructores por defecto sin comentario; se resolvieron declarando el constructor público de `Main` y un constructor privado en `Launcher`.
+- **Comprobación:** `mvn clean test javadoc:javadoc` generó `target/site/apidocs/index.html` y terminó con `BUILD SUCCESS` sin advertencias.
+
+## 2026-12-03 — Limpieza de código y recursos sin uso
+
+Archivos: `GameController.java`, `WelcomeController.java`, `RuleController.java`, `GameState.java`, `Game.fxml`, `Welcome.fxml`, `Rules.fxml`
+
+- **Campos FXML:** un `@FXML` solo sirve si el controlador lee o modifica el nodo, o si el nodo se inyecta para poder usarlo después. `labelBot1..3`, `buttonRules`, `hboxPlayerHand` y `buttonAsOne` no se leían en ningún método, así que se eliminaron junto con su `fx:id`. El `fx:id` no es obligatorio para que FXML ejecute un `onAction`: el método se enlaza por nombre.
+- **Imports:** al quitar `buttonClose` de `RuleController`, el import de `Button` dejó de usarse y se eliminó también. Un import sin uso no falla la compilación, pero ensucia el archivo y confunde sobre dependencias reales.
+- **API del modelo:** `GameState.getTablePile()` devolvía una copia del montón, pero nadie la consumía; la vista solo necesita `getTableTopCard()`. Se retiró para no mantener código muerto.
+- **Archivos:** `MenuController.java` era una clase vacía sin referencias y `back_dark.png` no se cargaba desde ningún recurso (solo se usa `back_light.png`). Ambos se eliminaron.
+- **Recursos preservados:** los `.sketch` de `playing-cards/` se conservan porque `README.md` los documenta como fuentes originales del diseño de la baraja.
+- **Verificación:** `mvn clean test javadoc:javadoc` terminó con `BUILD SUCCESS` y 32 pruebas aprobadas.
+
 ## Próximos conceptos (pendientes)
 
 - Fase 1: `Player` y `Table` (si se quiere separar aún más el modelo).

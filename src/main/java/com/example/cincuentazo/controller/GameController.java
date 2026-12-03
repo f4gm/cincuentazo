@@ -21,52 +21,101 @@ import java.util.List;
 import java.util.Random;
 import javafx.application.Platform;
 
+/**
+ * Controller for the game scene. It translates human clicks and machine turns
+ * into calls on {@link GameState}, then renders the resulting state in the
+ * FXML view.
+ *
+ * <p>The machine players act on a daemon thread, so every view update is
+ * scheduled on the JavaFX application thread with {@link Platform#runLater}.</p>
+ */
 public class GameController implements Navigable, GameSetupAware {
 
+    /** CSS class applied to the container of the player whose turn it is. */
     private static final String ACTIVE_TURN_CLASS = "active-turn";
 
+    /** Container of the first machine player. */
     @FXML private VBox vboxBot1;
+
+    /** Container of the second machine player. */
     @FXML private VBox vboxBot2;
+
+    /** Container of the third machine player. */
     @FXML private VBox vboxBot3;
 
-    @FXML private Label labelBot1;
-    @FXML private Label labelBot2;
-    @FXML private Label labelBot3;
-
+    /** Face-down hand of the first machine player. */
     @FXML private HBox hboxCardsBot1;
+
+    /** Face-down hand of the second machine player. */
     @FXML private HBox hboxCardsBot2;
+
+    /** Face-down hand of the third machine player. */
     @FXML private HBox hboxCardsBot3;
 
+    /** Label with the current table sum. */
     @FXML private Label sumLabel;
-    @FXML private Label turnStateLabel;
-    @FXML private ImageView deckImage;
-    @FXML private ImageView currentCardImage;
-    @FXML private Button buttonRules;
 
+    /** Label with the current turn instruction. */
+    @FXML private Label turnStateLabel;
+
+    /** Face-down deck image the human player clicks to draw. */
+    @FXML private ImageView deckImage;
+
+    /** Image of the card currently face up on the table. */
+    @FXML private ImageView currentCardImage;
+
+    /** Container of the human player. */
     @FXML private VBox vboxPlayer;
-    @FXML private HBox hboxPlayerHand;
+
+    /** First card of the human player's hand. */
     @FXML private ImageView card1Image;
+
+    /** Second card of the human player's hand. */
     @FXML private ImageView card2Image;
+
+    /** Third card of the human player's hand. */
     @FXML private ImageView card3Image;
+
+    /** Fourth card of the human player's hand. */
     @FXML private ImageView card4Image;
 
+    /** Dialog that asks whether the ace adds 1 or 10. */
     @FXML private VBox asDecision;
-    @FXML private Button buttonAsOne;
+
+    /** Button that plays the selected ace as 10. */
     @FXML private Button buttonAsTen;
 
+    /** Image views that make up the human player's hand. */
     private ImageView[] playerCardsViews;
 
+    /** Hand position of the ace waiting for its value, or -1 when none. */
     private int pendingAceIndex = -1;
 
+    /** Service that resolves and loads the card images. */
     private final DeckImageService deckImageService = new DeckImageService();
+
+    /** Navigator used to open the rules and game-over scenes. */
     private Navigator navigator;
+
+    /** Model that owns the rules and the state of the current match. */
     private GameState gameState;
 
+    /**
+     * Stores the navigator injected by {@link Navigator} after the FXML has
+     * been loaded.
+     *
+     * @param navigator the shared navigator instance
+     */
     @Override
     public void setNavigator(Navigator navigator) {
         this.navigator = navigator;
     }
 
+    /**
+     * Initializes the card views, hides the ace dialog and starts a default
+     * match. The navigator applies the real number of machine players later
+     * through {@link #setBotCount(int)}.
+     */
     @FXML
     public void initialize() {
         playerCardsViews = new ImageView[]{card1Image, card2Image, card3Image, card4Image};
@@ -123,7 +172,14 @@ public class GameController implements Navigable, GameSetupAware {
     }
 
 
-    private  void assignBackContainer(HBox container, Image reverso) {
+    /**
+     * Replaces the image of every card view inside a container with the
+     * card-back image.
+     *
+     * @param container container whose card views are updated
+     * @param reverso   card-back image to apply
+     */
+    private void assignBackContainer(HBox container, Image reverso) {
         if (container == null || reverso == null) return;
         for (Node nodo : container.getChildren()) {
             if (nodo instanceof ImageView imageView) {
@@ -132,6 +188,12 @@ public class GameController implements Navigable, GameSetupAware {
         }
     }
 
+    /**
+     * Shows or hides the containers of the machine players and starts a new
+     * match when the requested count differs from the current one.
+     *
+     * @param botsNum number of machine players (1 to 3)
+     */
     @Override
     public void setBotCount(int botsNum) {
         showBotContainer(vboxBot1, botsNum >= 1);
@@ -143,6 +205,13 @@ public class GameController implements Navigable, GameSetupAware {
         }
     }
 
+    /**
+     * Shows or hides a machine player container and keeps it out of the layout
+     * when hidden.
+     *
+     * @param container container to update; ignored when {@code null}
+     * @param active    {@code true} to show the player, {@code false} to hide it
+     */
     public void showBotContainer(VBox container, boolean active) {
         if(container != null) {
             container.setVisible(active);
@@ -150,14 +219,30 @@ public class GameController implements Navigable, GameSetupAware {
         }
     }
 
+    /**
+     * Updates the label that shows the current table sum.
+     *
+     * @param actualSum sum currently on the table
+     */
     public void updateSum(int actualSum) {
         sumLabel.setText("Suma en mesa: " + actualSum + " / 50");
     }
 
+    /**
+     * Shows the given card face up on the table.
+     *
+     * @param cardIdentifier card to display
+     */
     public void updateTableCard(Card cardIdentifier) {
         currentCardImage.setImage(deckImageService.getCardImage(cardIdentifier));
     }
 
+    /**
+     * Renders the human player's hand. Empty slots are hidden and unmanaged so
+     * the remaining cards stay aligned.
+     *
+     * @param cardsHand cards to show, in hand order
+     */
     public void updatePlayerHand(List<Card> cardsHand) {
         for (int i = 0; i < playerCardsViews.length; i++) {
             if (i < cardsHand.size() && cardsHand.get(i) != null) {
@@ -171,6 +256,11 @@ public class GameController implements Navigable, GameSetupAware {
         }
     }
 
+    /**
+     * Marks a player as eliminated by dimming and disabling its container.
+     *
+     * @param playerIndex 0 for the human player, 1 to 3 for the machine players
+     */
     public void markEliminatedPlayer(int playerIndex) {
         VBox objetive = playerContainer(playerIndex);
 
@@ -226,12 +316,23 @@ public class GameController implements Navigable, GameSetupAware {
         };
     }
 
+    /**
+     * Shows or hides the dialog used to choose the value of an ace.
+     *
+     * @param visible {@code true} to show the dialog, {@code false} to hide it
+     */
     public void showModalAs(boolean visible) {
         if (asDecision != null) {
             asDecision.setVisible(visible);
         }
     }
 
+    /**
+     * Handles a click on one of the human player's cards. Rejects cards that
+     * would exceed the table limit and asks for the ace value when needed.
+     *
+     * @param event click event produced by the selected card view
+     */
     @FXML
     public void onSelectCard(MouseEvent event) {
         if (gameState == null || !gameState.canHumanPlay()) {
@@ -296,6 +397,12 @@ public class GameController implements Navigable, GameSetupAware {
         turnStateLabel.setText("¡Bien! Ahora haz clic en el mazo para robar una carta.");
     }
 
+    /**
+     * Draws a card for the human player after a valid play and then starts the
+     * machine players' round.
+     *
+     * @param event click event produced by the deck image
+     */
     @FXML
     private void onPickCard(MouseEvent event) {
         if (gameState == null) {
@@ -311,6 +418,11 @@ public class GameController implements Navigable, GameSetupAware {
         initializeBotsTurn();
     }
 
+    /**
+     * Plays the pending ace as 1 and closes the value dialog.
+     *
+     * @param event action event produced by the "+1" button
+     */
     @FXML
     private void onAsOne(ActionEvent event) {
         showModalAs(false);
@@ -321,6 +433,11 @@ public class GameController implements Navigable, GameSetupAware {
         }
     }
 
+    /**
+     * Plays the pending ace as 10 and closes the value dialog.
+     *
+     * @param event action event produced by the "+10" button
+     */
     @FXML
     private void onAsTen(ActionEvent event) {
         showModalAs(false);
@@ -331,6 +448,11 @@ public class GameController implements Navigable, GameSetupAware {
         }
     }
 
+    /**
+     * Opens the rules window.
+     *
+     * @param event action event produced by the rules button
+     */
     @FXML
     private void onRules(ActionEvent event) {
         navigator.showRules();
