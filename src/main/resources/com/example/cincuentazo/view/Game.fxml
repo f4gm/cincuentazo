@@ -1,23 +1,77 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
-<VBox alignment="CENTER" prefHeight="500" prefWidth="650" spacing="20.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.sudoku.controller.GameController">
+<VBox alignment="CENTER"
+      prefHeight="700"
+      prefWidth="1000"
+      spacing="18"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/javafx/1"
+      fx:controller="com.example.cincuentazo.controller.GameController">
+
    <padding>
-      <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+      <Insets top="20" right="20" bottom="20" left="20" />
    </padding>
+
    <children>
-      <HBox alignment="CENTER" spacing="15.0">
-         <children>
-            <Button mnemonicParsing="false" onAction="#onNewGame" styleClass="button" text="Nuevo juego" />
-            <Button fx:id="helpButton" mnemonicParsing="false" onAction="#onHelp" styleClass="button" text="Ayuda (3)" />
-            <Label fx:id="sixCount" text="Label" />
-            <Label fx:id="fourLeft" text="Label" />
-         </children>
+
+      <!-- Barra superior -->
+      <HBox alignment="CENTER" spacing="16">
+         <Button mnemonicParsing="false"
+                 onAction="#onNewGame"
+                 styleClass="button"
+                 text="Nuevo juego" />
+         <Label fx:id="statusLabel"
+                text="Estado"
+                wrapText="true" />
       </HBox>
-      <GridPane fx:id="sudokuGrid" alignment="CENTER" />
-      <Label fx:id="statusLabel" styleClass="state" text="Pulsa &quot;Nuevo juego&quot; para empezar" textAlignment="CENTER" wrapText="true" />
+
+      <!-- Jugadores máquina -->
+      <HBox fx:id="opponentsBox"
+            alignment="CENTER"
+            spacing="24"
+            minHeight="180" />
+
+      <!-- Tablero central: carta actual + suma + mazo -->
+      <HBox fx:id="tableArea"
+            alignment="CENTER"
+            spacing="40"
+            minHeight="380">
+
+         <!-- Mazo boca abajo -->
+         <VBox alignment="CENTER" spacing="8">
+            <ImageView fx:id="deckView"
+                       fitWidth="120" fitHeight="168"
+                       preserveRatio="true" smooth="true" />
+            <Label fx:id="deckCountLabel" text="Mazo" />
+         </VBox>
+
+         <!-- Última carta jugada boca arriba -->
+         <VBox alignment="CENTER" spacing="8">
+            <StackPane fx:id="tableStack"
+                       prefWidth="242" prefHeight="340"
+                       minWidth="242" minHeight="340">
+               <ImageView fx:id="tableCardView"
+                          fitWidth="242" fitHeight="340"
+                          preserveRatio="true" smooth="true" />
+            </StackPane>
+            <Label fx:id="tableSumLabel"
+                   text="Suma: ?"
+                   style="-fx-font-size: 18;" />
+         </VBox>
+
+      </HBox>
+      <HBox fx:id="humanHand"
+            alignment="CENTER"
+            spacing="12"
+            minHeight="200" />
+
    </children>
 </VBox>
