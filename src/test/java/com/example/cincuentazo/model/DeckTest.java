@@ -1,5 +1,6 @@
 package com.example.cincuentazo.model;
 
+import com.example.cincuentazo.model.exception.EmptyDeckException;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -64,7 +65,7 @@ class DeckTest {
         Deck deck = new Deck(new Random(1));
         drawAll(deck);
 
-        assertThrows(IllegalStateException.class, deck::draw);
+        assertThrows(EmptyDeckException.class, deck::draw);
     }
 
     @Test

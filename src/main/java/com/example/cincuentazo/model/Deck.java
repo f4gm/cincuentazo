@@ -5,6 +5,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+import com.example.cincuentazo.model.exception.EmptyDeckException;
+
 /**
  * The draw pile. The top card is the first element of the internal list.
  * The random generator is injected so shuffling can be made repeatable in tests.
@@ -36,11 +38,11 @@ public class Deck {
      * Removes and returns the top card.
      *
      * @return the card taken from the top of the deck
-     * @throws IllegalStateException if the deck is empty
+     * @throws EmptyDeckException if the deck is empty
      */
     public Card draw() {
         if (isEmpty()) {
-            throw new IllegalStateException("The deck is empty");
+            throw new EmptyDeckException("The deck is empty");
         }
         return cards.remove(0);
     }

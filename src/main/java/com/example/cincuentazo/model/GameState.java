@@ -1,5 +1,7 @@
 package com.example.cincuentazo.model;
 
+import com.example.cincuentazo.model.exception.InvalidMoveException;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -299,8 +301,9 @@ public class GameState {
      * @throws IllegalStateException    when the human player is not active or
      *                                  must draw a card first
      * @throws IllegalArgumentException when the index or value is not valid
+     * @throws InvalidMoveException     when the value would exceed {@link #MAX_SUM}
      */
-    public Card playHumanCard(int handIndex, int value) {
+    public Card playHumanCard(int handIndex, int value) throws InvalidMoveException {
         if (!activePlayer) {
             throw new IllegalStateException("The human player is not active");
         }
@@ -319,7 +322,7 @@ public class GameState {
             throw new IllegalArgumentException("The card cannot add that value");
         }
         if (!canAddToSum(value)) {
-            throw new IllegalArgumentException("That value exceeds the table limit");
+            throw new InvalidMoveException("That value exceeds the table limit");
         }
 
         currentSum += value;

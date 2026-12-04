@@ -1,5 +1,6 @@
 package com.example.cincuentazo.model;
 
+import com.example.cincuentazo.model.exception.InvalidMoveException;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -54,7 +55,7 @@ class GameStateTest {
     }
 
     @Test
-    void playingAndDrawingUpdatesHandSumAndDeck() {
+    void playingAndDrawingUpdatesHandSumAndDeck() throws InvalidMoveException {
         GameState state = new GameState(1, new Random(3));
         int handIndex = firstPlayableIndex(state);
         int value = firstPlayableValue(state, handIndex);

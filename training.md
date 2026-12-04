@@ -193,7 +193,17 @@ Archivos: `GameController.java`, `WelcomeController.java`, `RuleController.java`
 - **Recursos preservados:** los `.sketch` de `playing-cards/` se conservan porque `README.md` los documenta como fuentes originales del diseño de la baraja.
 - **Verificación:** `mvn clean test javadoc:javadoc` terminó con `BUILD SUCCESS` y 32 pruebas aprobadas.
 
+## 2026-12-04 — Excepciones marcadas, no marcadas y propias
+
+Archivos: `model/exception/InvalidMoveException.java`, `model/exception/EmptyDeckException.java`, `Deck`, `GameState`, `GameController`, `DeckTest`, `GameStateTest`
+
+- **Marcada (checked):** hereda de `Exception`. El compilador obliga a declararla con `throws` o a capturarla. Se usa cuando el error es esperado y quien llama debe reaccionar. Aquí: `InvalidMoveException`, lanzada por `GameState.playHumanCard` cuando la carta excede 50. `GameController.executePlayerMove` la captura y muestra un mensaje en la etiqueta de turno, en vez de dejar que la app falle.
+- **No marcada (unchecked):** hereda de `RuntimeException`. No se declara ni se obliga a capturar. Se usa para estados que no deberían ocurrir si el código se usa bien. Aquí: `EmptyDeckException` reemplaza al `IllegalStateException` de `Deck.draw()`; `GameState` revisa `isEmpty()` antes de robar.
+- **Propia:** cualquier clase que extiende `Exception` o `RuntimeException`. Da un nombre que expresa la regla del juego (`InvalidMoveException`) y se puede capturar por tipo, sin depender de mensajes de texto.
+- **Marcada estándar:** `InterruptedException` de `Thread.sleep`. Antes `sleep(...)` la tragaba y devolvía `false`. Ahora `runBotsTurn()` la declara con `throws InterruptedException` y el hilo de los bots la maneja una sola vez en `initializeBotsTurn()`, restaurando el flag de interrupción con `Thread.currentThread().interrupt()`.
+- **Regla práctica:** si el llamador puede y debe recuperarse (jugada inválida), marcada. Si es un bug de uso (mazo vacío sin revisar), no marcada. Los errores de argumentos (`IllegalArgumentException`) se dejan como no marcadas estándar.
+
 ## Próximos conceptos (pendientes)
 
 - Fase 1: `Player` y `Table` (si se quiere separar aún más el modelo).
-- Fase 2: excepciones marcadas vs no marcadas, y excepciones propias.
+- Fase 3: hilos (`Platform.runLater`, sincronización del `GameState`).

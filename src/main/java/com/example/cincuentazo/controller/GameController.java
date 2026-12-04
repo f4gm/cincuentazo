@@ -2,6 +2,7 @@ package com.example.cincuentazo.controller;
 
 import com.example.cincuentazo.model.Card;
 import com.example.cincuentazo.model.GameState;
+import com.example.cincuentazo.model.exception.InvalidMoveException;
 import com.example.cincuentazo.service.DeckImageService;
 import com.example.cincuentazo.service.navigation.GameSetupAware;
 import com.example.cincuentazo.service.navigation.Navigable;
@@ -386,6 +387,9 @@ public class GameController implements Navigable, GameSetupAware {
 
         try {
             playedCard = gameState.playHumanCard(selectIndex, sumValue);
+        } catch (InvalidMoveException e) {
+            turnStateLabel.setText("Esa carta excede 50. Elige otra carta de tu mano.");
+            return;
         } catch (IllegalStateException | IllegalArgumentException e) {
             turnStateLabel.setText("No se pudo jugar esa carta: " + e.getMessage());
             return;
@@ -464,59 +468,11 @@ public class GameController implements Navigable, GameSetupAware {
      */
     private void initializeBotsTurn() {
         Thread botThread = new Thread(() -> {
-            Random random = new Random();
-
-            for (int b = 0; b < gameState.getBotCount(); b++) {
-                if (!gameState.isBotActive(b)) {
-                    continue;
-                }
-
-                final int botIndex = b;
-                final String botName = "Bot " + (b + 1);
-
-                Platform.runLater(() -> {
-                    setActiveTurn(botIndex + 1);
-                    turnStateLabel.setText("Turno de " + botName + " pensando...");
-                });
-
-                if (!sleep(1500 + random.nextInt(1001))) {
-                    return;
-                }
-
-                GameState.BotPlay play = gameState.playBotCard(botIndex);
-
-                if (play == null) {
-                    gameState.eliminatePlayer(botIndex + 1);
-
-                    Platform.runLater(() -> {
-                        markEliminatedPlayer(botIndex + 1);
-                        turnStateLabel.setText(botName + " no tiene jugadas válidas y fue eliminado.");
-                    });
-
-                    if (gameState.isGameOver()) {
-                        Platform.runLater(this::showGameOverForCurrentState);
-                        return;
-                    }
-                    continue;
-                }
-
-                final Card playedCard = play.card();
-                final int sumAfterPlay = gameState.getCurrentSum();
-
-                Platform.runLater(() -> {
-                    updateTableCard(playedCard);
-                    updateSum(sumAfterPlay);
-                    turnStateLabel.setText(botName + " jugó una carta. Robando del mazo...");
-                });
-
-                if (!sleep(1000 + random.nextInt(501))) {
-                    return;
-                }
-
-                gameState.drawForBot(botIndex);
+            try {
+                runBotsTurn();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
             }
-
-            Platform.runLater(this::preparePlayerTurn);
         });
 
         botThread.setDaemon(true);
@@ -524,19 +480,62 @@ public class GameController implements Navigable, GameSetupAware {
     }
 
     /**
-     * Pauses the background bot thread.
+     * Plays the turns of every active machine player, pausing between the
+     * play and the draw. The pauses can be interrupted, so the method declares
+     * {@link InterruptedException} and the caller decides how to stop the thread.
      *
-     * @param millis time to wait in milliseconds
-     * @return {@code false} when the thread was interrupted
+     * @throws InterruptedException if the bot thread is interrupted while paused
      */
-    private boolean sleep(int millis) {
-        try {
-            Thread.sleep(millis);
-            return true;
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return false;
+    private void runBotsTurn() throws InterruptedException {
+        Random random = new Random();
+
+        for (int b = 0; b < gameState.getBotCount(); b++) {
+            if (!gameState.isBotActive(b)) {
+                continue;
+            }
+
+            final int botIndex = b;
+            final String botName = "Bot " + (b + 1);
+
+            Platform.runLater(() -> {
+                setActiveTurn(botIndex + 1);
+                turnStateLabel.setText("Turno de " + botName + " pensando...");
+            });
+
+            Thread.sleep(2000 + random.nextInt(2001));
+
+            GameState.BotPlay play = gameState.playBotCard(botIndex);
+
+            if (play == null) {
+                gameState.eliminatePlayer(botIndex + 1);
+
+                Platform.runLater(() -> {
+                    markEliminatedPlayer(botIndex + 1);
+                    turnStateLabel.setText(botName + " no tiene jugadas válidas y fue eliminado.");
+                });
+
+                if (gameState.isGameOver()) {
+                    Platform.runLater(this::showGameOverForCurrentState);
+                    return;
+                }
+                continue;
+            }
+
+            final Card playedCard = play.card();
+            final int sumAfterPlay = gameState.getCurrentSum();
+
+            Platform.runLater(() -> {
+                updateTableCard(playedCard);
+                updateSum(sumAfterPlay);
+                turnStateLabel.setText(botName + " jugó una carta. Robando del mazo...");
+            });
+
+            Thread.sleep(2000 + random.nextInt(2001));
+
+            gameState.drawForBot(botIndex);
         }
+
+        Platform.runLater(this::preparePlayerTurn);
     }
 
     /**
