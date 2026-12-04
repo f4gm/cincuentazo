@@ -5,27 +5,26 @@
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 
-<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="680.0"
-           prefWidth="1000.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="com.example.cincuentazo.controller.GameController">
+<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="680.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.cincuentazo.controller.GameController">
    <BorderPane prefHeight="200.0" prefWidth="200.0">
       <top>
          <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" spacing="8.0" BorderPane.alignment="CENTER">
             <BorderPane.margin>
-               <Insets bottom="10.0" left="20.0" right="20.0" top="10.0"/>
+               <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
             </BorderPane.margin>
+            <Label text="CINCUENTAZO" styleClass="title" />
             <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="20.0">
-               <Label text="CINCUENTAZO"/>
-               <Button mnemonicParsing="false" onAction="#onRules" text="Reglas"/>
+               <Button mnemonicParsing="false" onAction="#onRules" text="Reglas" />
+               <Button mnemonicParsing="false" onAction="#onReturnMenu" text="Volver al menú" />
             </HBox>
-            <Label fx:id="turnStateLabel" minWidth="-Infinity" text="Tu turno: selecciona una carta"/>
+            <Label fx:id="turnStateLabel" minWidth="-Infinity" text="Tu turno: selecciona una carta" styleClass="subtitle" />
             <VBox fx:id="vboxBot2" alignment="CENTER" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
-               <Label text="Bot 2"/>
+               <Label text="Bot 2" />
                <HBox fx:id="hboxCardsBot2" alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="6.0" styleClass="hand">
-                  <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true"/>
-                  <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true"/>
-                  <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true"/>
-                  <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true"/>
+                  <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true" />
+                  <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true" />
+                  <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true" />
+                  <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true" />
                </HBox>
             </VBox>
          </VBox>
@@ -33,83 +32,76 @@
       <left>
          <VBox fx:id="vboxBot1" prefHeight="200.0" prefWidth="100.0" spacing="8.0" BorderPane.alignment="CENTER">
             <padding>
-               <Insets bottom="15.0" left="15.0" right="15.0" top="15.0"/>
+               <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
             </padding>
-            <Label text="Bot 1"/>
+            <Label text="Bot 1" />
             <HBox fx:id="hboxCardsBot1" prefHeight="100.0" prefWidth="200.0" spacing="6.0" styleClass="hand">
-               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true"/>
-               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true"/>
-               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true"/>
-               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true"/>
+               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true" />
+               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true" />
+               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true" />
+               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true" />
             </HBox>
          </VBox>
       </left>
       <right>
          <VBox fx:id="vboxBot3" prefHeight="200.0" prefWidth="100.0" spacing="8.0" BorderPane.alignment="CENTER">
             <padding>
-               <Insets bottom="15.0" left="15.0" right="15.0" top="15.0"/>
+               <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
             </padding>
-            <Label text="Bot 3"/>
+            <Label text="Bot 3" />
             <HBox fx:id="hboxCardsBot3" prefHeight="100.0" prefWidth="200.0" spacing="6.0" styleClass="hand">
-               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true"/>
-               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true"/>
-               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true"/>
-               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true"/>
+               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true" />
+               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true" />
+               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true" />
+               <ImageView fitHeight="95.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true" />
             </HBox>
          </VBox>
       </right>
       <center>
          <VBox prefHeight="200.0" prefWidth="100.0" spacing="15.0" BorderPane.alignment="CENTER">
-            <Label fx:id="sumLabel" text="Suma en mesa: 0 / 50"/>
+            <padding>
+               <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+            </padding>
+            <Label fx:id="sumLabel" text="Suma en mesa: 0 / 50" />
             <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="40.0">
                <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
-                  <ImageView fx:id="deckImage" fitHeight="140.0" fitWidth="95.0" onMouseClicked="#onPickCard"
-                             pickOnBounds="true" preserveRatio="true" styleClass="clickable-card"/>
-                  <Label text="Mazo"/>
+                  <ImageView fx:id="deckImage" fitHeight="140.0" fitWidth="95.0" onMouseClicked="#onPickCard" pickOnBounds="true" preserveRatio="true" styleClass="clickable-card" />
+                  <Label text="Mazo" />
                </VBox>
                <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
-                  <ImageView fx:id="currentCardImage" fitHeight="140.0" fitWidth="95.0" pickOnBounds="true"
-                             preserveRatio="true"/>
-                  <Label text="Carta actual"/>
+                  <ImageView fx:id="currentCardImage" fitHeight="140.0" fitWidth="95.0" pickOnBounds="true" preserveRatio="true" />
+                  <Label text="Carta actual" />
                </VBox>
             </HBox>
          </VBox>
       </center>
       <bottom>
-         <VBox fx:id="vboxPlayer" alignment="CENTER" prefHeight="200.0" prefWidth="100.0" spacing="8.0"
-               BorderPane.alignment="CENTER">
+         <VBox fx:id="vboxPlayer" alignment="CENTER" prefHeight="200.0" prefWidth="100.0" spacing="8.0" BorderPane.alignment="CENTER">
             <BorderPane.margin>
-               <Insets/>
+               <Insets />
             </BorderPane.margin>
             <padding>
-               <Insets bottom="20.0" left="20.0" right="20.0" top="10.0"/>
+               <Insets bottom="20.0" left="20.0" right="20.0" top="10.0" />
             </padding>
-            <Label text="Tu mano"/>
+            <Label text="Tu mano" />
             <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="15.0">
-               <ImageView fx:id="card1Image" fitHeight="140.0" fitWidth="95.0" onMouseClicked="#onSelectCard"
-                          pickOnBounds="true" preserveRatio="true" styleClass="clickable-card"/>
-               <ImageView fx:id="card2Image" fitHeight="140.0" fitWidth="95.0" onMouseClicked="#onSelectCard"
-                          pickOnBounds="true" preserveRatio="true" styleClass="clickable-card"/>
-               <ImageView fx:id="card3Image" fitHeight="140.0" fitWidth="95.0" onMouseClicked="#onSelectCard"
-                          pickOnBounds="true" preserveRatio="true" styleClass="clickable-card"/>
-               <ImageView fx:id="card4Image" fitHeight="140.0" fitWidth="95.0" onMouseClicked="#onSelectCard"
-                          pickOnBounds="true" preserveRatio="true" styleClass="clickable-card"/>
+               <ImageView fx:id="card1Image" fitHeight="140.0" fitWidth="95.0" onMouseClicked="#onSelectCard" pickOnBounds="true" preserveRatio="true" styleClass="clickable-card" />
+               <ImageView fx:id="card2Image" fitHeight="140.0" fitWidth="95.0" onMouseClicked="#onSelectCard" pickOnBounds="true" preserveRatio="true" styleClass="clickable-card" />
+               <ImageView fx:id="card3Image" fitHeight="140.0" fitWidth="95.0" onMouseClicked="#onSelectCard" pickOnBounds="true" preserveRatio="true" styleClass="clickable-card" />
+               <ImageView fx:id="card4Image" fitHeight="140.0" fitWidth="95.0" onMouseClicked="#onSelectCard" pickOnBounds="true" preserveRatio="true" styleClass="clickable-card" />
             </HBox>
          </VBox>
       </bottom>
    </BorderPane>
-   <VBox fx:id="asDecision" alignment="CENTER" prefHeight="200.0" prefWidth="100.0" styleClass="modal-background"
-         visible="false">
+   <VBox fx:id="asDecision" alignment="CENTER" prefHeight="200.0" prefWidth="100.0" styleClass="modal-background" visible="false">
       <VBox alignment="CENTER" prefHeight="200.0" prefWidth="380.0" spacing="15.0" styleClass="modal-card">
          <padding>
-            <Insets top="25.0"/>
+            <Insets top="25.0" />
          </padding>
-         <Label text="Jugaste un As, ¿que valor deseas sumar?"/>
+         <Label text="Jugaste un As, ¿que valor deseas sumar?" />
          <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="20.0">
-            <Button mnemonicParsing="false" onAction="#onAsOne" styleClass="button-as"
-                    text="+1 Punto"/>
-            <Button fx:id="buttonAsTen" mnemonicParsing="false" onAction="#onAsTen" styleClass="button-as"
-                    text="+10 Puntos"/>
+            <Button mnemonicParsing="false" onAction="#onAsOne" styleClass="button-as" text="+1 Punto" />
+            <Button fx:id="buttonAsTen" mnemonicParsing="false" onAction="#onAsTen" styleClass="button-as" text="+10 Puntos" />
          </HBox>
       </VBox>
    </VBox>

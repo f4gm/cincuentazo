@@ -35,7 +35,7 @@ public class GameOverController implements Navigable, SummaryAware {
      */
     @FXML
     private void restartGame() {
-        navigator.showGame();
+        navigator.showWelcome();
     }
 
     /**

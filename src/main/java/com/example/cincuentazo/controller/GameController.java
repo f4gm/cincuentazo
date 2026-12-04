@@ -172,7 +172,6 @@ public class GameController implements Navigable, GameSetupAware {
         }
     }
 
-
     /**
      * Replaces the image of every card view inside a container with the
      * card-back image.
@@ -460,6 +459,16 @@ public class GameController implements Navigable, GameSetupAware {
     @FXML
     private void onRules(ActionEvent event) {
         navigator.showRules();
+    }
+
+    /**
+     * Opens the welcome window.
+     *
+     * @param event action event produced by the return button
+     */
+    @FXML
+    private void onReturnMenu(ActionEvent event) {
+        navigator.showWelcome();
     }
 
     /**

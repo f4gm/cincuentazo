@@ -10,8 +10,8 @@
 <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
       prefHeight="600.0" prefWidth="900.0" spacing="25.0" xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.cincuentazo.controller.WelcomeController">
-   <Label text="CINCUENTAZO"/>
-   <Label text="Selecciona el numero de rivales"/>
+   <Label text="CINCUENTAZO" styleClass="title"/>
+   <Label text="Selecciona el numero de rivales" styleClass="subtitle"/>
    <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="20.0">
       <ToggleButton fx:id="button1Bot" mnemonicParsing="false" styleClass="option-toggle" text="Un Rival">
          <toggleGroup>
